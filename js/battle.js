@@ -1,27 +1,28 @@
 'use strict';
 // Rundenkampf auf einem 10x4-Raster: Gegner links (Spalten 0-3), Gruppe rechts (7-9)
-let B = null; const CS = 32, FY = 40, RH = 28; // Felder 32 x 28, darüber ein Streifen Landschaft
+let B = null; const CS = 32, FY = 32, RH = 34, PY = 168, PH = 72; // Felder 32 x 34, darüber ein Streifen Landschaft, darunter die Fenster
+const NEBEN = [[3.4, 0], [4.7, 3], [4.7, 1], [3.4, 2]]; // Plätze neben einem Großgegner
 const live = a => a.filter(u => u.hp > 0);
 const all = () => B.party.concat(B.foes);
 const eff = (u, k) => { let v = u[k]; const s = u.s; if (k === 'st' || k === 'in') { if (s.up) v *= 1.35; if (s.down) v *= .7; } if (k === 'df') { if (s.hard) v *= 1.5; if (s.soft) v *= .6; } if (k === 'tp') { if (s.fast) v *= 1.5; if (s.slow) v *= .5; } return v; };
 function mkFoe(k, lv) { const e = EN[k], m = e.m, [hh, hs] = k !== 'golem' && ENC[S.map] && ENC[S.map].hart || [1, 1]; return { k, n: e.n, lv, art: e.art, hp: Math.round((14 + 11 * lv) * m[0] * (e.big ? 1 + (hh - 1) * .4 : hh)), st: (6 + 2.5 * lv) * m[1] * hs, in: (6 + 2.5 * lv) * m[2] * hs, df: (5 + 1.6 * lv) * m[3], tp: (8 + .7 * lv) * m[4], weak: e.weak, res: e.res, sk: e.sk, say: e.say, tag: e.tag, big: e.big, s: {}, sh: 0, side: 1 }; }
 function mkHero(k, i) { const q = stats(k), m = S.mem[k], e = m.eq, front = ['hero', 'snatcher', 'edge', 'derrick', 'bomber'].includes(k); return { k, look: lookOf(k), n: nameOf(k), hp: Math.min(m.hp, q.hp), mhp: q.hp, mp: Math.min(m.mp, q.mp), mmp: q.mp, st: q.st, in: q.in, df: q.df, tp: q.tp, s: {}, sh: 0, side: 0, x: front ? 7 : 8, y: i, imm: 'waz'.split('').map(s => e[s] && EQ[e[s]].imm).filter(Boolean) }; }
 const lanes = u => u.big ? [1, 2] : [u.y];
-const ux = u => u.x * CS + (u.big ? 24 : 16) + (u.ax || 0), uy = u => FY + u.y * RH + (u.big ? 28 : 12);
+const ux = u => u.x * CS + (u.big ? 24 : 16) + (u.ax || 0), uy = u => FY + u.y * RH + (u.big ? 34 : 15);
 
 /* ---------- Anzeige ---------- */
 function drawBattle() {
   const g = B.bg; const sx = G.shake ? rnd(5) - 2 : 0;
   rect(0, 0, W, H, C.k); cx.save(); cx.translate(sx, sx);
-  const platz = kampfplatz(g, B.path); if (platz) cx.drawImage(platz, 0, 24); else for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) { cx.drawImage(ground(x > 3 && x < 7 ? B.path : g, (x * 7 + y * 3) % 8), x * CS, 24 + y * CS, CS, CS); }
-  cx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = 0; x <= 10; x++) cx.fillRect(x * CS, FY, 1, 112); for (let y = 0; y <= 4; y++) cx.fillRect(0, FY + y * RH, W, 1);
-  cx.fillStyle = 'rgba(0,0,60,.18)'; cx.fillRect(7 * CS, FY, 3 * CS, 112);
+  const platz = kampfplatz(g, B.path); if (platz) cx.drawImage(platz, 0, 24); else for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { cx.drawImage(ground(x > 3 && x < 7 ? B.path : g, (x * 7 + y * 3) % 8), x * CS, 24 + y * CS, CS, CS); }
+  cx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = 0; x <= 10; x++) cx.fillRect(x * CS, FY, 1, RH * 4); for (let y = 0; y <= 4; y++) cx.fillRect(0, FY + y * RH, W, 1);
+  cx.fillStyle = 'rgba(0,0,60,.18)'; cx.fillRect(7 * CS, FY, 3 * CS, RH * 4);
   for (const f of B.foes) if (f.charge && f.hp > 0) for (const [a, b] of f.charge.cells) { cx.fillStyle = G.tick >> 3 & 1 ? 'rgba(255,40,40,.6)' : 'rgba(170,0,0,.35)'; cx.fillRect(a * CS + 1, FY + b * RH + 1, CS - 1, RH - 1); }
   if (B.cur) { cx.fillStyle = 'rgba(255,255,85,.35)'; cx.fillRect(B.cur.x * CS + 1, FY + B.cur.y * RH + 1, CS - 1, RH - 1); }
   for (const u of all().sort((a, b) => a.y - b.y)) {
     if (u.gone) continue; const dead = u.hp <= 0; if (dead && u.side) continue;
-    let im, s = u.big ? 72 : 32; if (u.look) im = figBild(u.look, u.side ? 'right' : 'left', u.side === 0 && B.cur === u && G.tick >> 3 & 1 ? 1 : 0); else im = bild32(u.art) || art(u.art); const nativ = !u.look && !!bild32(u.art);
-    if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * RH + (u.big ? 56 - s : -6) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
+    const mod = u.look && u.big && bild32('mod_' + u.boss); let im, s = u.big ? 72 : 32; if (mod) im = mod; else if (u.look) im = figBild(u.look, u.side ? 'right' : 'left', u.side === 0 && B.cur === u && G.tick >> 3 & 1 ? 1 : 0); else im = bild32(u.art) || art(u.art); const nativ = mod || !u.look && !!bild32(u.art);
+    if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * RH + (u.big ? RH * 2 - s : -1) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
     if (u.fl && u.fl > G.tick) { im = G.tick & 2 ? whiteOf(im) : im; x += G.tick & 2 ? 2 : -2; }
     cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x + s * .15, y + s * .92, s * .7, 3);
     if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore(); } else if (nativ) cx.drawImage(im, Math.round(x + s / 2 - im.width / 2), Math.round(y + s - im.height + 1)); else if (im.width === FB) { const z = u.big ? 2 : 1; cx.drawImage(im, x + s / 2 - FB / 2 * z, y + s - FH * z + 1, FB * z, FH * z); } else cx.drawImage(im, x, y, s, s);
@@ -33,11 +34,11 @@ function drawBattle() {
   cx.restore();
   nesBox(0, 0, W, 24); if (B.msg) B.msg.slice(0, 2).forEach((l, i) => text(l, 8, B.msg.length > 1 ? 4 + i * 9 : 8, C.w)); else if (B.rule) text('§ VERBOTEN: ' + B.rule.k + '!', 8, 8, C.R);
   // Statusfeld
-  dosBox(98, 153, 222, 87);
-  B.party.forEach((u, i) => { if (i > 4) return; const y = 161 + i * (B.party.length > 4 ? 15 : 18), on = B.cur === u; if (on) rect(104, y - 2, 210, 16, C.c); text(u.n.slice(0, 15), 107, y, u.hp <= 0 ? C.d : u.hp < u.mhp * .3 ? C.R : C.w);
+  dosBox(98, PY, 222, PH);
+  B.party.forEach((u, i) => { if (i > 4) return; const eng = B.party.length > 4, y = PY + (eng ? 6 : 8) + i * (eng ? 12 : 15), on = B.cur === u; if (on) rect(104, y - 2, 210, eng ? 12 : 15, C.c); text(u.n.slice(0, 15), 107, y, u.hp <= 0 ? C.d : u.hp < u.mhp * .3 ? C.R : C.w);
     text(Math.max(0, u.hp) + '/' + u.mhp, 201, y, C.w); bar(201, y + 9, 46, u.hp, u.mhp, u.hp < u.mhp * .3 ? C.R : C.N); if (u.mmp) { text(u.mp + ' BB', 256, y, C.C); bar(256, y + 9, 52, u.mp, u.mmp, C.B); }
     Object.keys(u.s).slice(0, 8).forEach((k, j) => rect(108 + j * 7, y + 9, 5, 3, C[STT[k][1]])); });
-  dosBox(0, 153, 96, 87); live(B.foes).flatMap(f => wrap(f.n, 14)).slice(0, 7).forEach((l, i) => text(l, 7, 161 + i * 10, C.g));
+  dosBox(0, PY, 96, PH); live(B.foes).flatMap(f => wrap(f.n, 14)).slice(0, 6).forEach((l, i) => text(l, 7, PY + 7 + i * 10, C.g));
   if (G.flash) { cx.globalAlpha = G.flash / 14; rect(0, 0, W, H, G.flashC); cx.globalAlpha = 1; }
 }
 const spd = n => Math.max(1, Math.round(n / G.opt.speed));
@@ -89,7 +90,7 @@ const SPECIAL = {
   async necro(u) { const d = B.party.find(p => p.hp <= 0 && p.k !== 'golem'); if (d) { d.hp = Math.round(d.mhp * .5); d.dd = 0; sfx('heal'); pop(d, 'WIEDER DA', C.N); await msg(`${d.n} wird aus dem Archiv geholt!`); return 'stop'; } await msg(pick(['Der Thread „PS2 oder Dreamcast?“ (2001) erhebt sich!', '„Hilfe, mein Modem piept“ (1999) kriecht aus dem Archiv!', '„Wird das Spiel gut?“ (2006) ist zurück. Es wurde nicht gut.'])); },
   async orakel(u, k, t, l) { for (const f of l) S.seen[f.k] = 1; await msg(l.filter((f, i) => l.findIndex(q => q.k === f.k) === i).map(f => f.n.slice(0, 16) + ': ' + (f.weak ? TYP[f.weak][0] : 'keine')).join(', ')); },
   async ki(u) { if (chance(.18)) { await msg('Die KI halluziniert! Quelle: ein Gedicht über Toaster.'); return { mul: .35 }; } },
-  async minions(u, k) { const f = [[3, 0], [3, 3], [4, 1], [4, 2]].filter(([x, y]) => !live(B.foes).some(q => q.x === x && q.y === y)).slice(0, 2); for (const [x, y] of f) { const z = mkFoe(k.add || 'minion', u.lv); z.mhp = z.hp; z.x = x; z.y = y; B.foes = B.foes.filter(q => q.hp > 0); B.foes.push(z); burst(z, 'n'); } sfx('scream'); await wait(20); return 'stop'; },
+  async minions(u, k) { const f = NEBEN.filter(([x, y]) => !live(B.foes).some(q => q.x === x && q.y === y)).slice(0, 2); for (const [x, y] of f) { const z = mkFoe(k.add || 'minion', u.lv); z.mhp = z.hp; z.x = x; z.y = y; B.foes = B.foes.filter(q => q.hp > 0); B.foes.push(z); burst(z, 'n'); } sfx('scream'); await wait(20); return 'stop'; },
   async quiz(u) { let q; do q = rnd(QUIZ.length); while (B.qd.includes(q) && B.qd.length < QUIZ.length); B.qd.push(q); const [f, ...a] = QUIZ[q], o = a.map((t, i) => [t, i]).sort(() => Math.random() - .5); const r = o[await ask(u.sayer, 'PUBQUIZ! ' + f, o.map(x => x[0]), { quiz: 1 })][1];
     if (r === 0) { sfx('quizok'); await quip(u, pick(['Richtig. Leider.', 'Das... stimmt. Wer hat euch das verraten?', 'Korrekt! Ihr habt gegoogelt, oder?'])); addSt(u, 'soft', 3); await hurt(u, Math.round(u.mhp * .03), '', B.party[0]); } else { sfx('quizno'); await quip(u, `FALSCH! „${a[0]}“ wäre richtig gewesen!`); for (const p of live(B.party)) { addSt(p, 'down', 3); addSt(p, 'soft', 3); } } await wait(20); return 'stop'; },
   async law(u, k, t) { const s = live(B.party).sort((a, b) => BAD.filter(x => b.s[x]).length - BAD.filter(x => a.s[x]).length || b.st - a.st)[0], n = BAD.filter(x => s.s[x]).length; if (n) await msg(`Vorstrafen von ${s.n}: ${n}. Strafmaß steigt!`); return { list: [s], mul: 1 + n * .25 }; },
@@ -125,9 +126,9 @@ async function phaseUp(u) {
   if (u.phase === b.formAt) { for (const x of BAD) delete u.s[x]; for (const t of L.pre || []) await say(u.sayer, t); G.flash = 14; G.flashC = '#fff'; sfx('form'); G.shake = 50; const old = u.look; for (let i = 0; i < 40; i++) { if (i % 8 < 4) { u.look = null; u.art = b.art; } else u.look = old; await frame(); } u.look = null; u.art = b.art; u.n = b.form; u.st *= 1.1; u.in *= 1.1; u.acts = 2; G.flash = 14; u.sayer = { n: b.form, art: b.art, v: 110 }; for (const t of L.post || L) await say(u.sayer, t); } else for (const t of L) await say(u.sayer, t);
 }
 /* ---------- Spielerzug ---------- */
-async function pickTarget(list, u) { let i = 0; const L = push({ draw() { const t = list[i], x = ux(t), y = uy(t) - (t.big ? 44 : 26) + (G.tick >> 3 & 1); text('▼', x - 3, y, C.y); dosBox(0, 153, 96, 87); wrap(t.n, 14).slice(0, 2).forEach((l, j) => text(l, 7, 161 + j * 9, C.w)); if (t.side) { text('St. ' + t.lv, 7, 180, C.g); if (S.seen[t.k]) { text('Schwach:', 7, 191, C.g); text(t.weak ? TYP[t.weak][0] : '-', 7, 200, C.y); text('Zäh:', 7, 211, C.g); text(t.res ? TYP[t.res][0] : '-', 7, 220, C.R); } else text('Schwäche: ?', 7, 193, C.g); bar(7, 231, 80, t.hp, t.mhp, C.R, 2); } else { text(t.hp + '/' + t.mhp, 7, 182, C.N); } } });
+async function pickTarget(list, u) { let i = 0; const L = push({ draw() { const t = list[i], x = ux(t), y = uy(t) - (t.big ? 44 : 26) + (G.tick >> 3 & 1); text('▼', x - 3, y, C.y); dosBox(0, PY, 96, PH); wrap(t.n, 14).slice(0, 2).forEach((l, j) => text(l, 7, PY + 7 + j * 9, C.w)); if (t.side) { text('St. ' + t.lv, 7, 194, C.g); if (S.seen[t.k]) { text('Schw:', 7, 206, C.g); text(t.weak ? TYP[t.weak][0] : '-', 40, 206, C.y); text('Zäh:', 7, 217, C.g); text(t.res ? TYP[t.res][0] : '-', 40, 217, C.R); } else text('Schwäche: ?', 7, 206, C.g); bar(7, 231, 80, t.hp, t.mhp, C.R, 2); } else { text(t.hp + '/' + t.mhp, 7, 194, C.N); } } });
   try { for (;;) { await frame(); if (rep('up') || rep('left')) { i = (i + list.length - 1) % list.length; sfx('move'); } if (rep('down') || rep('right')) { i = (i + 1) % list.length; sfx('move'); } if (hit('ok')) { sfx('ok'); return list[i]; } if (hit('back')) { sfx('back'); return null; } } } finally { drop(L); } }
-async function movePick(u) { const L = push({ draw() { dosBox(0, 153, 96, 87); text('Wohin?', 7, 162, C.y); text('Pfeiltasten:', 7, 178, C.w); text('1 Feld weit', 7, 190, C.w); text('Vorn: mehr', 7, 208, C.g); text('Schaden. Hin', 7, 217, C.g); text('und zurück.', 7, 226, C.g); } }); try { for (;;) { await frame(); if (hit('back') || hit('ok')) return false; for (const k in DIR) if (hit(k)) { if (doMove(u, ...DIR[k])) return true; sfx('no'); } } } finally { drop(L); } }
+async function movePick(u) { const L = push({ draw() { dosBox(0, PY, 96, PH); text('Wohin?', 7, 174, C.y); text('Pfeiltasten:', 7, 186, C.w); text('1 Feld weit', 7, 195, C.w); text('Vorn: mehr', 7, 207, C.g); text('Schaden. Hin', 7, 216, C.g); text('und zurück.', 7, 225, C.g); } }); try { for (;;) { await frame(); if (hit('back') || hit('ok')) return false; for (const k in DIR) if (hit(k)) { if (doMove(u, ...DIR[k])) return true; sfx('no'); } } } finally { drop(L); } }
 function doMove(u, dx, dy) { const x = u.x + dx, y = u.y + dy; if (x < 7 || x > 9 || y < 0 || y > 3) return false; const o = B.party.find(p => p !== u && p.x === x && p.y === y); if (o) { o.x = u.x; o.y = u.y; } u.x = x; u.y = y; sfx('step', 'stone'); return true; }
 const lockd = k => B.lock[k] ? 'Geschlossen durch Moderation' : false;
 async function broke(u, k) { if (B.rule && B.rule.k === k && B.boss && B.boss.hp > 0) { const v = Math.round(u.mhp * .16); sfx('debuff'); await msg(`REGELVERSTOSS! ${u.n} hat „${k}“ benutzt.`); await hurt(u, Math.min(v, u.hp - 1), '', B.boss); if (chance(.5)) addSt(u, 'warn', 3); } }
@@ -150,12 +151,12 @@ async function playerTurn(u) {
     if (B.auto) { await autoTurn(u); return; }
     for (;;) {
       const items = [{ t: 'Angriff', dis: lockd('Angriff') }, { t: 'Skill', dis: lockd('Skill') || (u.s.nt ? 'NT: Kein Text!' : false) }, { t: 'Item', dis: lockd('Item') }, { t: 'Bewegen', dis: moved && 'Schon bewegt' }, { t: 'Abwehr' }, { t: B.noflee ? 'Auto' : 'Auto/Flucht' }];
-      const c = await menu(items, { x: 0, y: 153, w: 96, start: B.rowc[u.k] || 0, cancel: false }); B.rowc[u.k] = c;
+      const c = await menu(items, { x: 0, y: PY, w: 96, rh: 10, start: B.rowc[u.k] || 0, cancel: false }); B.rowc[u.k] = c;
       if (c === 0) { const t = await pickTarget(live(B.foes), u); if (t) { B.cur = null; await useSkill(u, 'hit', t); await broke(u, 'Angriff'); return; } }
-      if (c === 1) { const sk = skillsOf(u.k), i = await menu(sk.map(s => ({ t: SK[s].n, r: SK[s].mp + '', dis: u.mp < SK[s].mp && 'Zu wenig Bandbreite' })), { x: 0, y: 64, w: 210, title: 'Skills', draw: i => { dosBox(98, 153, 222, 87, 'Info'); wrap(SK[sk[i]].d, 34).forEach((l, j) => text(l, 107, 166 + j * 10)); const y = SK[sk[i]].ty; if (y) text('Art: ' + TYP[y][0], 107, 222, C[TYP[y][1]]); text(u.mp + ' BB übrig', 230, 222, C.C); } });
+      if (c === 1) { const sk = skillsOf(u.k), i = await menu(sk.map(s => ({ t: SK[s].n, r: SK[s].mp + '', dis: u.mp < SK[s].mp && 'Zu wenig Bandbreite' })), { x: 0, y: 64, w: 210, title: 'Skills', draw: i => { dosBox(98, PY, 222, PH, 'Info'); wrap(SK[sk[i]].d, 34).forEach((l, j) => text(l, 107, 177 + j * 10)); const y = SK[sk[i]].ty; if (y) text('Art: ' + TYP[y][0], 107, 224, C[TYP[y][1]]); text(u.mp + ' BB übrig', 230, 224, C.C); } });
         if (i >= 0) { const k = SK[sk[i]]; let t = u; if (k.tgt === 'one' || k.tgt === 'lane') t = await pickTarget(live(B.foes), u); if (k.tgt === 'ally') t = await pickTarget(live(B.party), u); if (t) { B.cur = null; await useSkill(u, sk[i], t); await broke(u, 'Skill'); return; } } }
       if (c === 2) { const ids = Object.keys(S.inv).filter(i => IT[i].tgt); if (!ids.length) { toast('Dein Inventar ist so leer wie der Relaunch.'); continue; }
-        const i = await menu(ids.map(i => ({ t: IT[i].n, r: IT[i].key ? '' : '×' + S.inv[i] })), { x: 0, y: 40, w: 210, rows: 8, title: 'Items', draw: i => { dosBox(98, 153, 222, 87, 'Info'); wrap(IT[ids[i]].d, 34).forEach((l, j) => text(l, 107, 166 + j * 10)); } });
+        const i = await menu(ids.map(i => ({ t: IT[i].n, r: IT[i].key ? '' : '×' + S.inv[i] })), { x: 0, y: 40, w: 210, rows: 8, title: 'Items', draw: i => { dosBox(98, PY, 222, PH, 'Info'); wrap(IT[ids[i]].d, 34).forEach((l, j) => text(l, 107, 177 + j * 10)); } });
         if (i >= 0) { const it = IT[ids[i]]; let t = u; if (it.tgt === 'one') t = await pickTarget(live(B.foes), u); if (it.tgt === 'ally') t = await pickTarget(live(B.party), u); if (it.tgt === 'dead') { const d = B.party.filter(p => p.hp <= 0 && p.k !== 'golem'); if (!d.length) { toast('Alle sind noch online.'); continue; } t = await pickTarget(d, u); } if (t) { B.cur = null; await useItem(u, ids[i], t); await broke(u, 'Item'); return; } } }
       if (c === 3) { if (await movePick(u)) { moved = true; B.rowc[u.k] = 0; await broke(u, 'Bewegen'); if (u.hp <= 0) return; } }
       if (c === 4) { u.s.guard = 2; pop(u, 'Abwehr', C.g); u.mp = Math.min(u.mmp, u.mp + Math.ceil(u.mmp * .06)); await wait(20); return; }
@@ -178,9 +179,9 @@ async function fight(keys, o = {}) {
   const d = MAPS[S.map]; sfx('meet'); for (let i = 0; i < 3; i++) { G.flash = 8; G.flashC = '#fff'; const L = push({ draw() { cx.globalAlpha = i % 2 ? .2 : .7; rect(0, 0, W, H, C.w); cx.globalAlpha = 1; } }); await wait(4); drop(L); await wait(4); }
   B = { party: S.party.map(mkHero), foes: [], bg: o.bg || d.gr, path: d.path || d.gr, fx: [], msg: null, lock: {}, rule: null, qd: [], round: 0, noflee: !!(o.boss || o.noflee), auto: !!G.auto };
   if (B.party.every(p => p.hp <= 0)) B.party[0].hp = 1;
-  const slots = [[3, 1], [3, 2], [2, 0], [2, 3], [1, 1], [1, 2]];
+  const slots = [[3, 1], [1.6, 2], [1.7, 0], [2.9, 3], [.3, 1], [.2, 2]]; // versetzt, damit sich Nachbarreihen nicht verdecken; x zählt bei Gegnern nur fürs Bild
   if (o.boss) { const b = BOSS[o.boss], bl = Math.max(b.lv, kraft()), u = { k: 'boss_' + o.boss, boss: o.boss, n: b.n, lv: bl, look: b.look && NPC_BOSS[o.boss], art: b.art, hp: Math.round((14 + 11 * bl) * b.hp * 1.9), st: (6 + 2.5 * bl) * b.st * 1.12, in: (6 + 2.5 * bl) * b.st * 1.12, df: (5 + 1.6 * bl) * 1.05, tp: (8 + .7 * bl) * 1.05, weak: b.weak, res: b.res, s: {}, sh: 0, side: 1, big: 1, x: 1, y: 1, phase: 1, phases: b.lines.length, acts: b.acts || 1, tag: 'boss' }; u.sayer = b.look ? { n: b.n, spr: NPC_BOSS[o.boss], v: b.v } : { n: b.n, art: b.art, v: b.v }; u.mhp = u.hp; B.foes = [u]; B.boss = u; }
-  else { const c = {}; keys.forEach((k, i) => { const f = mkFoe(k, o.lv || kraft()); f.mhp = f.hp; if (f.big) { f.x = 1; f.y = 1; } else [f.x, f.y] = keys.length === 1 ? [2, 1] : keys.some(q => EN[q].big) ? [[3, 0], [3, 3], [4, 1], [4, 2]][i - 1] : slots[i]; c[k] = (c[k] || 0) + 1; if (keys.filter(q => q === k).length > 1) f.n += ' ' + 'ABCDEF'[c[k] - 1]; B.foes.push(f); }); }
+  else { const c = {}; keys.forEach((k, i) => { const f = mkFoe(k, o.lv || kraft()); f.mhp = f.hp; if (f.big) { f.x = 1; f.y = 1; } else [f.x, f.y] = keys.length === 1 ? [2, 1] : keys.some(q => EN[q].big) ? NEBEN[i - 1] : slots[i]; c[k] = (c[k] || 0) + 1; if (keys.filter(q => q === k).length > 1) f.n += ' ' + 'ABCDEF'[c[k] - 1]; B.foes.push(f); }); }
   const old = G.mode; G.mode = 'battle'; let res = null; B.foes.forEach(f => f.xp0 = f);
   const total = () => B.foes;
   try {

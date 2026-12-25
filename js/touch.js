@@ -25,10 +25,10 @@ const Touch = {
     try { const c = JSON.parse(store.get('pad')); if (c) Object.assign(this.cfg, c); } catch { /* Standardlage */ }
     const taste = (b, k) => { b.addEventListener('pointerdown', e => { e.preventDefault(); if (this.edit) return; b.setPointerCapture(e.pointerId); press(k); b.classList.add('an'); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { release(k); b.classList.remove('an'); }); };
     document.querySelectorAll('#pad button.tk[data-k]').forEach(b => taste(b, b.dataset.k));
-    // Steuerkreuz: der Daumen darf von Richtung zu Richtung rutschen
+    // Steuerkreuz: der Daumen darf von Richtung zu Richtung rutschen, in der 3D-Ansicht gehen schräg zwei zugleich (Gehen und Drehen)
     const kr = document.getElementById('kreuz'); let akt = null, finger = null;
-    const setze = k => { if (k === akt) return; if (akt) release(akt); akt = k; if (k) press(k); kr.querySelectorAll('span').forEach(s => s.classList.toggle('an', s.dataset.k === k)); };
-    const zeig = e => { const r = kr.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, ax = Math.abs(x), ay = Math.abs(y); if (Math.max(ax, ay) < .1) return; if (akt && Math.max(ax, ay) < Math.min(ax, ay) * 1.25) return; setze(ax > ay ? x < 0 ? 'left' : 'right' : y < 0 ? 'up' : 'down'); };
+    const setze = k => { if (k === akt) return; const alt = (akt || '').split(' '), neu = (k || '').split(' '); for (const q of alt) if (q && !neu.includes(q)) release(q); for (const q of neu) if (q && !alt.includes(q)) press(q); akt = k; kr.querySelectorAll('span').forEach(s => s.classList.toggle('an', neu.includes(s.dataset.k))); };
+    const zeig = e => { const r = kr.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, ax = Math.abs(x), ay = Math.abs(y); if (Math.max(ax, ay) < .1) return; const wx = x < 0 ? 'left' : 'right', wy = y < 0 ? 'up' : 'down'; if (S && G.mode === 'world' && !G.busy && World.m && World.m.d.fp) { setze(ay < ax * .42 ? wx : ax < ay * .42 ? wy : wy + ' ' + wx); return; } if (akt && Math.max(ax, ay) < Math.min(ax, ay) * 1.25) return; setze(ax > ay ? wx : wy); };
     kr.addEventListener('pointerdown', e => { e.preventDefault(); if (this.edit || finger !== null) return; finger = e.pointerId; kr.setPointerCapture(finger); zeig(e); }); kr.addEventListener('pointermove', e => { if (e.pointerId === finger) zeig(e); });
     for (const n of ['pointerup', 'pointercancel']) kr.addEventListener(n, e => { if (e.pointerId === finger) { finger = null; setze(null); } });
     // Verschieben im Anordnen-Modus

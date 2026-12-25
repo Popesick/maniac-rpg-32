@@ -44,13 +44,14 @@ function buildMap(id) {
   for (const e of m.ents) { const i = at(e.x, e.y); m.o[i] = null; if (e.k !== 'link' || !d.houses) m.dc[i] = null; }
   return built[id] = m;
 }
+const ABSTAND = 25;
 const World = {
   m: null, x: 0, y: 0, dir: 'down', px: 0, t: 0, len: 8, trail: [], steps: 0, banner: null, ents: [],
   load(id, pt) {
     const m = this.m = buildMap(id); S.map = id;
     if (pt) { const e = typeof pt === 'string' ? m.ents.find(e => e.id === pt) || { x: m.d.P[pt][0], y: m.d.P[pt][1] } : { x: pt[0], y: pt[1] }; this.x = e.x; this.y = e.y; }
     if (!pt) for (const e of m.ents) if (e.fl && e.fl.some(([a, b]) => e.x + a === this.x && e.y + b === this.y)) this.y = e.y + 1; // Stand aus dem alten Spiel: nicht im Brunnen stehen
-    S.x = this.x; S.y = this.y; this.t = 0; this.trail = Array(6).fill([this.x, this.y, this.dir]); this.refresh(); if (m.d.fp) FP.enter(!!pt);
+    S.x = this.x; S.y = this.y; this.t = 0; this.trail = Array(8).fill([this.x, this.y, this.dir]); this.refresh(); if (m.d.fp) FP.enter(!!pt);
     if (!S.enc || S.enc < 6) S.enc = 12;
     this.banner = { t: G.tick + 130, n: m.d.n };
   },
@@ -68,7 +69,7 @@ const World = {
     if (hit('back')) { if (Code.passt(5)) { Code.warte = G.tick + 50; return; } run(() => mainMenu()); return; }
     if (hit('map')) { run(() => mapScreen()); return; }
     if (hit('log')) { run(() => questScreen()); return; }
-    if (hit('ok')) { const [dx, dy] = DIR[this.dir], e = this.entAt(this.x + dx, this.y + dy); if (e) { this.use(e); return; } }
+    if (hit('ok')) { const [dx, dy] = DIR[this.dir], e = this.m.d.fp ? FP.ziel() : this.entAt(this.x + dx, this.y + dy); if (e) { this.use(e); return; } }
     if (this.m.d.fp) { FP.input(); return; }
     let best = null; for (const k in DIR) if (held[k] && (!best || held[k] > held[best])) best = k; for (const k in DIR) if (hit(k)) best = best || k;
     if (best) this.step(best);
@@ -77,7 +78,7 @@ const World = {
     this.dir = k; const [dx, dy] = DIR[k], x = this.x + dx, y = this.y + dy;
     if (this.m.d.fp) { if (!this.free(x, y)) return false; FP.walk(x, y, 1); return true; }
     if (!this.free(x, y)) { if (!this.bt || G.tick - this.bt > 22) { this.bt = G.tick; sfx('bump'); } return false; }
-    this.trail.unshift([this.x, this.y, k]); this.trail.length = 6; this.x = x; this.y = y;
+    this.trail.unshift([this.x, this.y, k]); this.trail.length = 8; this.x = x; this.y = y;
     this.len = (held.run ? 5 : 8) + (S.inv.amboss > 2 ? 1 : 0); this.t = this.len; this.steps++;
     if (this.steps % 2) sfx('step', this.m.d.step); return true;
   },
@@ -114,7 +115,11 @@ const World = {
     }
     for (const e of this.ents) L.push({ y: e.y * T, d: () => this.drawEnt(e, e.x * T - ox, e.y * T - oy) });
     const wf = this.t > this.len / 2 ? 1 + (this.steps & 1) : 0;
-    S.party.slice(1).forEach((k, i) => { const [a, b, q] = this.trail[i], p = this.trail[i + 1] || this.trail[i], fx = a * T + (p[0] - a) * f * T, fy = b * T + (p[1] - b) * f * T; if (a === this.x && b === this.y) return; L.push({ y: fy, d: () => figAuf(lookOf(k), p[0] !== a || p[1] !== b ? (a > p[0] ? 'right' : a < p[0] ? 'left' : b > p[1] ? 'down' : 'up') : q, wf, Math.round(fx - ox), Math.round(fy - oy)) }); });
+    // Begleiter folgen auf dem gelaufenen Weg, je ABSTAND Pixel hinter dem Vordermann
+    const pfad = [[hx, hy, this.dir], ...this.trail.map(([a, b, q]) => [a * T, b * T, q])];
+    S.party.slice(1).forEach((k, i) => { let rest = (i + 1) * ABSTAND, [x, y, q] = pfad[0]; for (let j = 1; j < pfad.length && rest > 0; j++) { const [X, Y, Q] = pfad[j], l = Math.abs(X - x) + Math.abs(Y - y) * .8; // übereinander braucht es mehr Luft als nebeneinander
+        if (!l) { if (j === 1) q = Q; continue; } q = X < x ? 'right' : X > x ? 'left' : Y < y ? 'down' : 'up'; const g = Math.min(1, rest / l); x += (X - x) * g; y += (Y - y) * g; rest -= l; }
+      if (rest > ABSTAND * .6 || Math.abs(x - hx) + Math.abs(y - hy) < 8) return; L.push({ y, d: () => figAuf(lookOf(k), q, wf, Math.round(x - ox), Math.round(y - oy)) }); });
     L.push({ y: hy + 1, d: () => figAuf(heroLook(), this.dir, wf, Math.round(hx - ox), Math.round(hy - oy)) });
     L.sort((a, b) => a.y - b.y).forEach(l => l.d()); if (neu) Welt32.licht(m, ox, oy);
     if (m.d.dunkel) { const g = cx.createRadialGradient(hx - ox + 8, hy - oy + 8, 40, hx - ox + 8, hy - oy + 8, 150); g.addColorStop(0, 'rgba(0,0,20,0)'); g.addColorStop(1, 'rgba(0,0,20,.62)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
@@ -130,7 +135,7 @@ const World = {
     if (im.width > 16) cx.drawImage(im, x - 8, y - 16, 32, 32); else if (e.big) cx.drawImage(im, x - 8, y - 16, 32, 32); else cx.drawImage(im, x, y - (e.k === 'npc' ? 2 : 0));
   }
 };
-function entImg(e) { if (e.k === 'npc') return figQuadrat(NPC[e.who || e.id].spr); if (e.k === 'chest') return art(F('t_' + S.map + e.id) ? 'truheauf' : 'truhe'); if (e.k === 'save') return art('marke'); if (e.k === 'sign') return art('schild'); return e.spr ? figQuadrat(e.spr) : quadrat32(typeof e.art === 'function' ? e.art() : e.art); }
+function entImg(e) { const n = e.k === 'npc' ? NPC[e.who || e.id].spr || NPC[e.who || e.id].art : e.k === 'chest' ? 'kiste' + (F('t_' + S.map + e.id) ? 1 : 0) : e.k === 'save' ? 'marke' : e.k === 'sign' ? 'schild' : e.act === 'rast' ? 'bett' : e.act === 'ober' ? 'mod_ober' : e.spr || (typeof e.art === 'function' ? e.art() : e.art); return typeof n === 'string' ? bild32(n) || art(n) : figBild(n, 'down'); }
 const linkOpen = e => e.need ? e.need() : true;
 async function go(map, pt, snd = 'door') { sfx(snd); await fade(1); World.load(map, pt); if (S.f['v_' + map] === undefined) { S.f['v_' + map] = 1; } autosave(); await fade(0); }
 async function fade(out) { const L = push({ a: 0, draw() { const n = Math.round(this.a * 8); for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) rect(x + 8 - n, y + 8 - n, n * 2, n * 2, C.k); } }); for (let i = 0; i <= 8; i++) { L.a = out ? i / 8 : 1 - i / 8; await wait(2); } if (out) { G.fadeL && drop(G.fadeL); G.fadeL = L; } else { drop(L); if (G.fadeL) { drop(G.fadeL); G.fadeL = null; } } }

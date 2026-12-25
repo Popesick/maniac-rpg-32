@@ -85,6 +85,7 @@ function mensch(n, dir = 'rechts') {
   if (n === 'm_popul' || n === 'm_pfau') { b.eck([[25, 26], [31, 23], [38, 18], [38, 33], [31, 29], [25, 28]], n === 'm_pfau' ? fr('y') : fr('g'), (x, y) => .8 - (y - 18) / 24); b.re(37, 19, 2, 13, '#c83c3c'); }
   if (n === 'm_schnapp' || n === 'm_feilscher') { for (const [x, y, c] of [[1, 25, 'R'], [28, 25, 'B']]) { b.re(x + 2, y - 3, 6, 4, (X, Y) => X === x + 2 || X === x + 7 || Y === y - 3 ? hex('#7c5030') : undefined); b.re(x, y, 10, 12, (X, Y) => ton(fr(c), .75 - (X - x) / 16 - (Y > y + 9 ? .2 : 0), X, Y, .3)); b.tx(x + 3, y + 4, ['X.X', '..X', '.X.', 'X..', 'X.X'], { X: '#fcfcfc' }); } if (n === 'm_feilscher') nah(29, 12).re(30, 14, 3, 1, '#c02c40'); }
   if (n === 'm_nerd' || n === 'm_synchro') { b.re(27, 22, 9, 11, (x, y) => x === 27 ? hex('#f8f4ec') : ton(fr(n === 'm_nerd' ? 'b' : 'o'), .7 - (y - 22) / 24, x, y, .3)).re(30, 25, 4, 1, '#f8dc70').re(30, 27, 3, 1, '#f8dc70'); }
+  if (BEIGABE[n]) BEIGABE[n](b);
   return b.rand(hex(DUNKEL));
 }
 /* ---------- Gegenstände ---------- */

@@ -215,14 +215,14 @@ function toast(txt, col = C.y) { G.toast = { txt, col, t: G.tick + 150 }; }
 
 /* ---------- Menü ---------- */
 async function menu(items, o = {}) {
-  const it = items.map(i => typeof i === 'string' ? { t: i } : i), rows = Math.min(o.rows || 12, it.length);
+  const it = items.map(i => typeof i === 'string' ? { t: i } : i), rows = Math.min(o.rows || 12, it.length), rh = o.rh || 12, oben = o.rh ? 7 : 9;
   const w = o.w || Math.max(...it.map(i => tlen(i.t) + (i.r !== undefined ? tlen(i.r) + 2 : 0)), tlen(o.title || '') + 4) * 6 + 28;
-  const h = rows * 12 + 14 + (o.pad || 0), x = o.x ?? Math.round((W - w) / 2), y = o.y ?? Math.round((H - h) / 2);
+  const h = rows * rh + (o.rh ? 12 : 14) + (o.pad || 0), x = o.x ?? Math.round((W - w) / 2), y = o.y ?? Math.round((H - h) / 2);
   let cur = clamp(o.start || 0, 0, it.length - 1), off = clamp(cur - rows + 1, 0, 999);
   const L = push({ draw() {
     if (o.under) o.under(cur);
     if (o.nes) nesBox(x, y, w, h); else dosBox(x, y, w, h, o.title, o.col);
-    for (let r = 0; r < rows; r++) { const i = r + off, e = it[i], yy = y + 9 + r * 12; if (!e) break;
+    for (let r = 0; r < rows; r++) { const i = r + off, e = it[i], yy = y + oben + r * rh; if (!e) break;
       if (i === cur && !o.nes) rect(x + 6, yy - 2, w - 12, 11, 'rgba(120,160,240,.35)');
       if (i === cur) cx.drawImage(hand(), x + 4 + (G.tick >> 3 & 1), yy - 1);
       text(e.t, x + 18, yy, e.dis ? C.d : e.c || C.w); if (e.r !== undefined) text(e.r, x + w - 9 - tlen(e.r) * 6, yy, e.dis ? C.d : C.y); }

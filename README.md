@@ -15,7 +15,7 @@ Neufassung des [Maniac Forums RPG](https://github.com/Popesick/maniac-rpg) in 16
 
 Gamepad geht auch. Am Handy liegen halbdurchsichtige Tasten über dem Bild. Das Zahnrad öffnet Vollbild, „Tasten anordnen“ (verschieben, Größe, Deckkraft, getrennt für Hoch- und Querformat) und „Als App installieren“ (läuft dann auch offline). Im Bonus-Dungeon: links/rechts drehen, hoch vorwärts, runter zurück.
 
-Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei Ebenen in 3D-Ansicht. Ältere Spielstände funktionieren weiter. Unter Optionen → „Spielstand übertragen“ gibt es den Stand als Code zum Kopieren und Einlesen.
+Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei Ebenen in 3D-Ansicht mit frei gleitender Bewegung (hoch/runter geht, links/rechts dreht, beides zugleich geht auch, Enter spricht an, M zeigt die Karte). Ältere Spielstände funktionieren weiter. Unter Optionen → „Spielstand übertragen“ gibt es den Stand als Code zum Kopieren und Einlesen.
 
 ## Aufbau
 | Datei | Inhalt |
@@ -28,7 +28,8 @@ Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei 
 | `js/welt32.js` | Landschaft, Häuser, Brunnen, Gegenstände. `NEU` zählt die umgestellten Karten auf |
 | `js/raum32.js` | Innenräume und Möbel |
 | `js/gebiete.js` | Boden, Wege, Gewässer, Hindernisse und Licht je Gebiet, Kampfplätze |
-| `js/monster.js`, `js/bosse.js` | Gegner, Gegenstände, große Kampfformen |
+| `js/monster.js`, `js/bosse.js`, `js/mods.js` | Gegner, Gegenstände, große Kampfformen |
+| `js/forum3d.js` | Politik-Forum: Texturen, Gegner, Gegenstände |
 | `js/core.js`, `world.js`, `battle.js`, `main.js` | Spielkern wie im alten Spiel, zeichnet mit der neuen Grafik |
 | `js/data.js`, `story.js`, `npcs.js`, `politik.js`, `dungeon.js`, `maps.js` | Inhalte aus dem alten Spiel |
 | `js/art.js` | alte Grafik für alles, was noch nicht umgestellt ist |

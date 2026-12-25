@@ -46,7 +46,7 @@ const MINI = {
 const activeMini = w => Object.keys(MINI).find(k => MINI[k].who === w && !F('md_' + k) && m(MINI[k].after));
 function objectives() {
   const o = []; for (const k in QUESTS) if (act(k) || (k === 'main' && S.q.main !== undefined)) { const s = QUESTS[k].st[S.q[k]]; if (s) o.push({ id: k, main: k === 'main', n: QUESTS[k].n, t: s[0], at: s[1]() }); }
-  for (const k in MINI) if (F('mo_' + k) && !F('md_' + k)) o.push({ id: k, n: MINI[k].n, t: MINI[k].d, at: has(MINI[k].item) ? whereIs(MINI[k].who) : MINI[k].at });
+  for (const k in MINI) if (F('mo_' + k) && !F('md_' + k)) o.push({ id: k, n: MINI[k].n, t: has(MINI[k].item) ? `Gefunden: ${itemName(MINI[k].item)}! Jetzt zurück damit zu ${NPC[MINI[k].who].n}.` : MINI[k].d, at: has(MINI[k].item) ? whereIs(MINI[k].who) : MINI[k].at });
   if (S.bounty) { const b = S.bounty; o.push({ id: 'bounty', n: 'Spontan: ' + BT[b.tag][0], t: `${NPC[b.who].n}: ${Math.min(b.n, bdone())}/${b.n} erledigt.` + (bdone() >= b.n ? ' Abholen!' : ''), at: bdone() >= b.n ? whereIs(b.who) : null }); }
   return o;
 }
