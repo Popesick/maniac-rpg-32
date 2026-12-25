@@ -7,6 +7,10 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/favicon.svg" sizes="any" type="image/svg+xml">
 <meta name="claude:search" content="Rollenspiel im Browser in 16/32-Bit-Pixeloptik, Draufsicht wie Final Fantasy VI, Rundenkämpfe auf einem Raster. Man läuft als Newbie durch eine Welt, die ein Internetforum parodiert, sammelt Begleiter, löst Quests und besiegt Mod-Bosse. Auf Deutsch, mit Soundeffekten ohne Musik. Eine Übersicht der Figuren gehört dazu.">
+<meta name="description" content="Pixel-Rollenspiel im Browser: eine Parodie auf ein Internetforum, mit Rundenkämpfen, Mod-Bossen und 3D-Dungeon. Kostenlos, auf Deutsch.">
+<meta property="og:title" content="Maniac Forums RPG 32">
+<meta property="og:description" content="Die Suche nach dem Spiel, das es nicht gibt. Pixel-Rollenspiel im Browser.">
+<meta property="og:image" content="https://popesick.github.io/maniac-rpg-32/icons/vorschau.png">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#aaa;overflow:hidden;font:14px monospace;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -16,20 +20,20 @@ html,body{margin:0;height:100%;background:#000;color:#aaa;overflow:hidden;font:1
 #pad,#tafel,#leiste{display:none}
 @media (pointer:coarse){
  #pad{display:block}
- #pad .tk{position:fixed;width:62px;height:62px;padding:0;border:2px solid #ccc;border-radius:12px;background:#00005a;color:#fff;font:bold 20px monospace;opacity:var(--o,.6);transform:translate(-50%,-50%) scale(var(--s,1));touch-action:none;-webkit-tap-highlight-color:transparent}
- #pad .r{border-radius:50%;background:#5a0000}
+ #pad .tk{position:fixed;width:62px;height:62px;padding:0;border:2px solid #d8dcec;border-radius:14px;background:linear-gradient(#4664b4,#182060);box-shadow:0 0 0 2px #14142c;color:#fff;font:bold 20px monospace;opacity:var(--o,.6);transform:translate(-50%,-50%) scale(var(--s,1));touch-action:none;-webkit-tap-highlight-color:transparent}
+ #pad .r{border-radius:50%;background:linear-gradient(#c04850,#581020)}
  #pad .k{width:52px;height:44px;font-size:13px}
  #pad #zahn{width:44px;height:44px;font-size:22px}
- #pad #kreuz{width:164px;height:164px;border:0;background:none}
- #kreuz span{position:absolute;width:56px;height:56px;border:2px solid #ccc;border-radius:12px;background:#00005a;display:flex;align-items:center;justify-content:center}
- #pad .an,#kreuz span.an{background:#00a8a8}
+ #pad #kreuz{width:164px;height:164px;border:0;background:none;box-shadow:none}
+ #kreuz span{position:absolute;width:56px;height:56px;border:2px solid #d8dcec;border-radius:14px;background:linear-gradient(#4664b4,#182060);box-shadow:0 0 0 2px #14142c;display:flex;align-items:center;justify-content:center}
+ #pad .an,#kreuz span.an{background:linear-gradient(#58c8d8,#187080)}
  .edit #pad{position:relative;z-index:6}
  .zieht #leiste{opacity:.25}
  .edit #pad .tk{outline:2px dashed #ff5;outline-offset:3px}
- #tafel:not([hidden]),#leiste:not([hidden]){display:flex;position:fixed;z-index:5;left:50%;gap:8px;background:#00a;border:4px double #fff;color:#fff;padding:12px;font:15px monospace;touch-action:manipulation}
+ #tafel:not([hidden]),#leiste:not([hidden]){display:flex;position:fixed;z-index:5;left:50%;gap:8px;background:linear-gradient(#4464b0,#1a2264 70%,#141848);border:3px solid #d8dcec;border-radius:8px;box-shadow:0 0 0 2px #14142c,inset 0 0 0 1px #14142c;color:#fff;padding:12px;font:15px monospace;touch-action:manipulation}
  #tafel{top:50%;transform:translate(-50%,-50%);flex-direction:column;width:min(320px,90vw);max-height:96vh;overflow:auto}
  #leiste{top:6px;transform:translateX(-50%);flex-wrap:wrap;align-items:center;justify-content:center;width:min(340px,96vw)}
- #tafel button,#leiste button{min-height:44px;padding:0 14px;font:bold 15px monospace;background:#000;color:#ff5;border:2px solid #fff}
+ #tafel button,#leiste button{min-height:44px;padding:0 14px;font:bold 15px monospace;background:#141838;color:#f8dc70;border:2px solid #98a4cc;border-radius:6px}
  #leiste label{display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
  #leiste input{flex:1;max-width:210px;height:30px;touch-action:none}
  #apphilfe{margin:0;line-height:1.4}
@@ -61,6 +65,7 @@ html,body{margin:0;height:100%;background:#000;color:#aaa;overflow:hidden;font:1
 <script src="js/world.js"></script>
 <script src="js/dungeon.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/effekte.js"></script>
 <script src="js/npcs.js"></script>
 <script src="js/story.js"></script>
 <script src="js/maps.js"></script>

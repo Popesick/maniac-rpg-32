@@ -2,7 +2,7 @@
 
 Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln bleiben. Das alte Repo wird nur gelesen.
 
-**Stand:** Schritte 1 bis 6 sind fertig. Auch das Politik-Forum hat neue Grafik, und man läuft dort frei wie in Wolfenstein 3D.
+**Stand:** Alle Schritte sind fertig (Version 1.0). Das Spiel läuft unter https://popesick.github.io/maniac-rpg-32/
 
 ## Stil, wie in der Probe umgesetzt
 
@@ -38,9 +38,9 @@ Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final F
 2. **Startseite spielbar.** Fertig, samt den vier Häusern von innen.
 3. **Figuren.** Fertig. Begleiter, Mods und Newbie sind einzeln gestaltet, alle übrigen übersetzt `js/volk.js` aus den alten Beschreibungen.
 4. **Übrige Karten.** Fertig: zehn Gebiete und fünf Arenen, beschrieben in `js/gebiete.js`.
-5. **Kampf.** Fertig: Kampfplatz je Gebiet mit Landschaftsstreifen, Gegner etwa 40×42, Großgegner und Boss-Endformen bis 96×92. Die Mods haben auch vor der Endform eigene große Figuren (`js/mods.js`). Gegner stehen versetzt, die Reihen haben 34 Pixel Abstand. Die Trefferzahlen und Funken sind noch wie früher.
+5. **Kampf.** Fertig: Kampfplatz je Gebiet mit Landschaftsstreifen, Gegner etwa 40×42, Großgegner und Boss-Endformen bis 96×92. Die Mods haben auch vor der Endform eigene große Figuren (`js/mods.js`). Gegner stehen versetzt, die Reihen haben 34 Pixel Abstand. Trefferzahlen springen, jede Schadensart hat ihren eigenen Effekt, Besiegte zerfallen in Pixel (`js/effekte.js`).
 6. **Politik-Forum.** Fertig: gleitendes Gehen und Drehen statt Feld für Feld, Texturen 64×64 für drei Ebenen, eigene Gegner, Obertroll und Kampfplätze (`js/dungeon.js`, `js/forum3d.js`).
-7. **Abschluss.** Titelbild, Symbol, Handy, Offline-Betrieb, Veröffentlichung.
+7. **Abschluss.** Fertig: Titelbild, App-Symbol, Handy-Tasten im neuen Stil, Offline-Betrieb, GitHub Pages.
 
 Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder zur Ansicht.
 

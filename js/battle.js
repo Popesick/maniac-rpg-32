@@ -23,6 +23,7 @@ function drawBattle() {
     if (u.gone) continue; const dead = u.hp <= 0; if (dead && u.side) continue;
     const mod = u.look && u.big && bild32('mod_' + u.boss); let im, s = u.big ? 72 : 32; if (mod) im = mod; else if (u.look) im = figBild(u.look, u.side ? 'right' : 'left', u.side === 0 && B.cur === u && G.tick >> 3 & 1 ? 1 : 0); else im = bild32(u.art) || art(u.art); const nativ = mod || !u.look && !!bild32(u.art);
     if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * RH + (u.big ? RH * 2 - s : -1) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
+    if (nativ && !u.big) y += Math.max(0, 25 - (y + s - im.height)); // hohe Gegner der obersten Reihe rutschen unter die Textleiste
     if (u.fl && u.fl > G.tick) { im = G.tick & 2 ? whiteOf(im) : im; x += G.tick & 2 ? 2 : -2; }
     cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x + s * .15, y + s * .92, s * .7, 3);
     if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore(); } else if (nativ) cx.drawImage(im, Math.round(x + s / 2 - im.width / 2), Math.round(y + s - im.height + 1)); else if (im.width === FB) { const z = u.big ? 2 : 1; cx.drawImage(im, x + s / 2 - FB / 2 * z, y + s - FH * z + 1, FB * z, FH * z); } else cx.drawImage(im, x, y, s, s);
@@ -44,8 +45,6 @@ function drawBattle() {
 const spd = n => Math.max(1, Math.round(n / G.opt.speed));
 async function msg(t, extra = 0) { const l = wrap(t, 51); G.chars += t.length; for (let i = 0; i < l.length; i += 2) { B.msg = l.slice(i, i + 2); let n = spd(34 + tlen(B.msg.join('')) * 1.15 + extra); while (n-- > 0) { await frame(); if (n > 4 && hit('ok')) n = 4; } } B.msg = null; }
 const quip = (u, t) => msg('~' + u.n + ':~ ' + t);
-function pop(u, t, c) { const t0 = G.tick, x = ux(u) - tlen(t) * 3 + rnd(9) - 4, y = uy(u) - 12; B.fx.push({ t: t0 + 44, draw() { const q = G.tick - t0; const yy = y - Math.min(q, 14); text(t, x + 1, yy + 1, C.k, C.k); text(t, x, yy, c, c); } }); }
-function burst(u, col) { const t0 = G.tick, X = ux(u), Y = uy(u), ps = Array.from({ length: 12 }, () => [Math.random() * 6.3, .6 + Math.random() * 1.6]); B.fx.push({ t: t0 + 22, draw() { const q = G.tick - t0; for (const [a, v] of ps) rect(Math.round(X + Math.cos(a) * v * q), Math.round(Y + Math.sin(a) * v * q), 3, 3, C[col]); } }); }
 async function stamp(t, col = C.r) { sfx('lock'); G.shake = 12; const L = push({ draw() { const w = tlen(t) * 12 + 24; dosBox((W - w) >> 1, 66, w, 40, 'MODERATION', col); ctext(t, 79, C.w, 2); } }); await wait(spd(75)); drop(L); }
 
 /* ---------- Wirkung ---------- */
@@ -65,8 +64,8 @@ async function hurt(t, v, c, src) {
   t.hp = Math.max(0, t.hp - v); t.fl = G.tick + 16; if (src && !src.side && t.side) B.last = { t, v }; pop(t, String(v), c === 'krit' ? C.O : c === 'schwach' ? C.y : c === 'zäh' ? C.g : C.w); burst(t, c === 'schwach' ? 'y' : 'w'); sfx(t.side ? (c === 'krit' || c === 'schwach' ? 'crit' : 'hit') : 'hurt'); if (!t.side && v > t.mhp * .25) G.shake = 10;
   if (t.s.stun && !t.boss && !t.side && chance(.3)) delete t.s.stun;
 }
-function mend(t, v) { if (t.hp <= 0) return; v = Math.round(Math.min(v, t.mhp - t.hp)); t.hp += v; pop(t, '+' + v, C.N); }
-async function deaths() { for (const u of all()) if (u.hp <= 0 && !u.dd) { u.dd = 1; u.s = {}; u.charge = null; sfx('die'); burst(u, 'R'); if (u.side) { S.kills[u.tag] = (S.kills[u.tag] || 0) + 1; await wait(spd(12)); } else await msg(u.k === 'golem' ? 'Der Konsens ist zerbrochen.' : `${u.n} hat keine Nerven mehr und geht offline.`); } else if (u.hp > 0) u.dd = 0; }
+function mend(t, v) { if (t.hp <= 0) return; v = Math.round(Math.min(v, t.mhp - t.hp)); t.hp += v; wirkung(t, 'heilung'); pop(t, '+' + v, C.N); }
+async function deaths() { for (const u of all()) if (u.hp <= 0 && !u.dd) { u.dd = 1; u.s = {}; u.charge = null; sfx('die'); burst(u, 'R'); zerfall(u); if (u.side) { S.kills[u.tag] = (S.kills[u.tag] || 0) + 1; await wait(spd(12)); } else await msg(u.k === 'golem' ? 'Der Konsens ist zerbrochen.' : `${u.n} hat keine Nerven mehr und geht offline.`); } else if (u.hp > 0) u.dd = 0; }
 function targets(u, k, t) { const foes = live(u.side ? B.party : B.foes), own = live(u.side ? B.foes : B.party); return { one: [t], all: foes, lane: foes.filter(f => lanes(f).some(l => lanes(t).includes(l))), self: [u], ally: [t], party: own, dead: [t] }[k.tgt] || [t]; }
 
 async function useSkill(u, key, t) {
@@ -77,8 +76,9 @@ async function useSkill(u, key, t) {
   if (k.sp && SPECIAL[k.sp]) { const r = await SPECIAL[k.sp](u, k, t, list); if (r === 'stop') { u.ax = 0; B.act = null; return; } if (r) { mul *= r.mul || 1; if (r.list) list = r.list; } }
   if (!u.side && B.boss && B.boss.phase === 2 && B.boss.hp > 0 && key !== 'hit' && k.pow && chance(.4) && BOSS[B.boss.boss].mis) { const o = await misread(key); if (o) mul *= o; }
   for (const q of list) { if (!q || q.hp <= 0) continue;
-    if (k.pow) { if (k.ph && chance(u.side ? .06 : .03)) { pop(q, 'daneben', C.g); sfx('miss'); } else { const [v, c] = damage(u, q, k, mul); await hurt(q, v, c, u); if (c === 'schwach' && !u.side && !S.seen[q.k]) S.seen[q.k] = 1; } }
+    if (k.pow) { if (k.ph && chance(u.side ? .06 : .03)) { pop(q, 'daneben', C.g); sfx('miss'); } else { const [v, c] = damage(u, q, k, mul); wirkung(q, key === 'hit' || !k.ty ? 'hieb' : k.ty); await hurt(q, v, c, u); if (c === 'schwach' && !u.side && !S.seen[q.k]) S.seen[q.k] = 1; } }
     if (k.heal) { const v = k.heal * (u.side ? eff(u, 'in') * 1.4 : eff(u, 'in') * 1.15 + 8); mend(q, u.boss ? Math.min(v, u.mhp * .06) : v); sfx('heal'); } if (k.sh) { q.sh = Math.round(k.sh * (u.boss ? u.mhp * .03 : eff(u, 'in'))); pop(q, 'Schild', C.C); }
+    if (!k.pow && !k.heal && q.side === u.side) wirkung(q, 'segen');
     if (k.clear) for (const b of BAD) delete q.s[b];
     for (const [s, n, p] of k.fx || []) if (q.hp > 0 && chance(p)) addSt(q, s, n);
     if (list.length > 1) await wait(spd(5)); }

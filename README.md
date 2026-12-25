@@ -1,9 +1,9 @@
 # Maniac Forums RPG 32
 
-Neufassung des [Maniac Forums RPG](https://github.com/Popesick/maniac-rpg) in 16/32-Bit-Pixeloptik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln sind gleich. Die Umstellung der Grafik läuft noch, der Stand steht im [Plan](PLAN.md).
+Neufassung des [Maniac Forums RPG](https://github.com/Popesick/maniac-rpg) in 16/32-Bit-Pixeloptik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln sind gleich. Wie die Neufassung entstanden ist, steht im [Plan](PLAN.md).
 
 ## Spielen
-`index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten. `figuren.html` zeigt Newbie, Begleiter und Mods.
+**https://popesick.github.io/maniac-rpg-32/** oder `index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten. `figuren.html` zeigt Newbie, Begleiter und Mods.
 
 | Taste | Wirkung |
 |---|---|
@@ -30,6 +30,7 @@ Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei 
 | `js/gebiete.js` | Boden, Wege, Gewässer, Hindernisse und Licht je Gebiet, Kampfplätze |
 | `js/monster.js`, `js/bosse.js`, `js/mods.js` | Gegner, Gegenstände, große Kampfformen |
 | `js/forum3d.js` | Politik-Forum: Texturen, Gegner, Gegenstände |
+| `js/effekte.js` | Kampfeffekte und Trefferzahlen |
 | `js/core.js`, `world.js`, `battle.js`, `main.js` | Spielkern wie im alten Spiel, zeichnet mit der neuen Grafik |
 | `js/data.js`, `story.js`, `npcs.js`, `politik.js`, `dungeon.js`, `maps.js` | Inhalte aus dem alten Spiel |
 | `js/art.js` | alte Grafik für alles, was noch nicht umgestellt ist |

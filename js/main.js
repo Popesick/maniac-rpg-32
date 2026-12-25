@@ -108,7 +108,7 @@ function drawTitle() { // Startseite als Kulisse, die Gruppe läuft über den Ha
   [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr].forEach((s, i) => { const x = Math.round((t / 2 + 420 - i * 26) % 760 + 20); L.push({ y: 21 * T + 1, d: () => figAuf(s, 'right', [1, 0, 2, 0][(t >> 2) + i & 3], x - ox, 21 * T - oy) }); });
   L.sort((a, b) => a.y - b.y).forEach(l => l.d()); Welt32.licht(m, ox, oy);
   const g = cx.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, 'rgba(12,10,40,.92)'); g.addColorStop(.7, 'rgba(16,14,52,.72)'); g.addColorStop(1, 'rgba(16,14,52,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 150); rect(0, 228, W, 12, 'rgba(12,10,30,.7)');
-  cx.drawImage(logo(), 0, 12); ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.w); text('v32-0.1  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
+  cx.drawImage(logo(), 0, 12); ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.w); text('v1.0  Kein Soundtrack. Versprochen.', 6, 231, C.g); const f = GROB ? 'Zahnrad: Tasten' : 'F: Vollbild'; text(f, W - 6 - f.length * 6, 231, C.g);
 }
 function render() {
   if (G.mode === 'world' && World.m) World.draw(); else if (G.mode === 'battle' && B) drawBattle(); else if (G.mode === 'title') drawTitle();
