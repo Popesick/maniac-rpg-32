@@ -18,6 +18,7 @@ function stein(x, y) {
   const Z = Math.floor(y / 9), j = y - Z * 9, v = Math.floor(h2(Z, 2) * 14); let i = Math.floor((x + v) / 14); const o = q => q * 14 + Math.floor(h2(q, Z, 3) * 6) - v; if (x < o(i)) i--; if (x >= o(i + 1)) i++; const l = x - o(i), w = o(i + 1) - o(i); return { id: Z * 300 + i, k: Math.min(l + .5, w - l - .5, j + .5, 9 - j - .5), licht: j < 2 || l < 2 };
 }
 function boden(b) {
+  if (K.A) return bodenG(b);
   b.fuell(0, 0, b.w, b.h, (sx, sy) => {
     const x = sx + KX, y = sy + KY;
     if (istWasser(x, y)) return WASSER[2];
@@ -41,10 +42,11 @@ function boden(b) {
 }
 // Teichpunkte eines Bodenstücks und deren Bild in Phase f (0-7)
 function teich(b) { const l = []; for (let sy = 0; sy < b.h; sy++) for (let sx = 0; sx < b.w; sx++) { const x = sx + KX, y = sy + KY; if (!istWasser(x, y)) continue; let u = 0; while (u < 9 && istWasser(x, y - u - 1)) u++; l.push([x, y, u, !istWasser(x, y + 2) || !istWasser(x - 2, y) || !istWasser(x + 2, y)]); } return l; }
+const WASSER0 = WASSER, ERDE0 = ERDE;
 function welle(l, X, Y, w, h, f) {
-  const b = new Bild(w, h), p = f / 8 * 6.2832;
+  const b = new Bild(w, h), p = f / 8 * 6.2832, A = K.A || {}, WASSER = A.wasser || WASSER0, ERDE = A.ufer || ERDE0;
   for (const [x, y, u, rand] of l) {
-    let c; if (u < 5) c = ton(ERDE, .75 - u * .17 + (rausch(x / 3, y / 2, 7) - .5) * .5, x, y); else if (u === 5) c = WASSER[4];
+    let c; if (A.leere) c = leere(x, y, u, f); else if (u < 5) c = ton(ERDE, .75 - u * .17 + (rausch(x / 3, y / 2, 7) - .5) * .5, x, y); else if (u === 5) c = WASSER[4];
     else if (rand) c = (x + y + f) % 8 < 4 ? WASSER[4] : WASSER[3];
     else { const w = Math.sin(x * .16 + Math.sin(y * .5 + p) * 1.6 + p) + Math.sin(y * .95 + x * .05 - p); c = w > 1.72 ? WASSER[5] : w > 1.35 ? WASSER[4] : ton(WASSER, .3 + (u < 9 ? -.12 : 0) + w * .07, x, y, .5); }
     b.set(x - X, y - Y, c);
@@ -52,19 +54,19 @@ function welle(l, X, Y, w, h, f) {
   return b.leinwand();
 }
 const BLATT = [rampe('#142820 #1c3c28 #2c5830 #447838 #689c40 #9cc454'), rampe('#1c2c18 #2c4420 #44602c #648034 #8ca440 #c0cc60')];
-function baum(nr) {
-  const r = zufall(nr * 77 + 5), b = new Bild(40, 46), R = BLATT[nr % 3 === 2 ? 1 : 0], ku = [];
-  b.fuell(15, 32, 10, 12, (x, y) => { const w = y > 41 ? 4.6 : 2.8; if (Math.abs(x - 19.5) > w) return; return ton(rampe('#2c1c1c #483028 #6c4834 #94684c'), .75 - (x - 16) / 9 + (h2(x, y >> 2, nr) - .5) * .4, x, y); });
+function baum(nr, R = BLATT[nr % 3 === 2 ? 1 : 0], S = rampe('#2c1c1c #483028 #6c4834 #94684c')) {
+  const r = zufall(nr * 77 + 5), b = new Bild(40, 46), ku = [];
+  b.fuell(15, 32, 10, 12, (x, y) => { const w = y > 41 ? 4.6 : 2.8; if (Math.abs(x - 19.5) > w) return; return ton(S, .75 - (x - 16) / 9 + (h2(x, y >> 2, nr) - .5) * .4, x, y); });
   for (let i = 0; i < 17; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 11; ku.push([20 + Math.cos(a) * d * 1.08, 19 + Math.sin(a) * d, 5 + r() * 2.6]); } ku.push([20, 9, 6], [11, 20, 6], [29, 20, 6], [20, 28, 6]); ku.sort((p, q) => p[1] - q[1]);
   for (const [cx, cy, q] of ku) b.fuell(Math.floor(cx - q - 1), Math.floor(cy - q - 1), 18, 18, (x, y) => {
     const u = (x + .5 - cx) / q, v = (y + .5 - cy) / q, e = Math.hypot(u, v) + (h2(x, y, nr) - .5) * .22; if (e > 1) return;
     const licht = .46 - u * .24 - v * .34 - (cx - 20) * .012 - (cy - 19) * .015 + (h2(x >> 1, y, nr + 3) - .5) * .34; return ton(R, e > .87 && v > -.2 ? licht - .24 : licht, x, y, .35); });
   return b.rand(hex('#101c1c'));
 }
-function busch(nr) {
-  const b = new Bild(24, 20), r = zufall(nr + 900), R = BLATT[nr & 1], ku = [[7, 12, 5], [16.5, 12, 5.2], [12, 8.5, 5.6], [12, 13.5, 5]];
+function busch(nr, R = BLATT[nr & 1], bl = nr < 2) {
+  const b = new Bild(24, 20), r = zufall(nr + 900), ku = [[7, 12, 5], [16.5, 12, 5.2], [12, 8.5, 5.6], [12, 13.5, 5]];
   for (const [cx, cy, q] of ku) b.fuell(0, 0, 24, 20, (x, y) => { const u = (x + .5 - cx) / q, v = (y + .5 - cy) / q, e = Math.hypot(u, v) + (h2(x, y, nr + 40) - .5) * .25; if (e > 1) return; return ton(R, .46 - u * .22 - v * .34 + (h2(x >> 1, y, nr) - .5) * .36 - (e > .85 && v > 0 ? .2 : 0), x, y, .35); });
-  if (nr < 2) for (let i = 0; i < 7; i++) { const x = 4 + r() * 15 | 0, y = 5 + r() * 9 | 0, f = nr ? ['#fcd8e0', '#e07890'] : ['#f8f4ec', '#f0c040']; if (b.get(x, y) !== LEER) { b.set(x, y, hex(f[0])); b.set(x + 1, y, hex(f[1])); } }
+  if (bl) for (let i = 0; i < 7; i++) { const x = 4 + r() * 15 | 0, y = 5 + r() * 9 | 0, f = nr ? ['#fcd8e0', '#e07890'] : ['#f8f4ec', '#f0c040']; if (b.get(x, y) !== LEER) { b.set(x, y, hex(f[0])); b.set(x + 1, y, hex(f[1])); } }
   return b.rand(hex('#101c1c'));
 }
 // Fachwerkhaus mit Schindeldach: n Kacheln breit, 5 tief, Tür in Spalte t. zeichen(i, j) malt das Hängeschild
@@ -162,23 +164,24 @@ function ding32(e, x, y, m) {
   return false;
 }
 /* ---------- Karten in neuer Grafik ---------- */
-const NEU = { start: 1, buero: 1, laden: 1, gasthaus: 1, turm: 1 }; // noch alt: alle übrigen
+const NEU = {}; for (const k of ['start', 'buero', 'laden', 'gasthaus', 'turm', 'dschungel', 'urwald', 'wueste', 'friedhof', 'sumpf', 'offtopic', 'kultur', 'bots', 'relaunch', 'faden', 'arena_slap', 'arena_flo', 'arena_levi', 'arena_rocco', 'arena_sui']) NEU[k] = 1; // noch alt: Politik-Forum (3D)
+const STARTHIND = { baum: { n: 7, f: baum, h: 1, z: 1, s: [17, 7], dx: -14, dy: -31 }, farn: { n: 4, f: busch, s: [11, 4], dx: -4, dy: -3 } };
 const BRUNNEN_DX = -25, BRUNNEN_DY = -53, STK = 80;                  // Brunnenbecken deckt die drei Kacheln der unteren Reihe
 const Welt32 = {
   hat: m => !!NEU[m.id],
   plan(m) { // Kacheln in Zeichen übersetzen, einmal je Karte
-    if (m.k32) return m.k32; const d = m.d, z = m.g.map((g, i) => { const o = m.o[i]; return o === 'baum' ? 't' : o === 'farn' ? 'f' : o === 'wasser' ? '~' : o ? 'H' : g === d.path ? '#' : m.dc[i] ? ',' : '.'; });
+    if (m.k32) return m.k32; const d = m.d, A = GEB[m.id], hind = A ? A.hind : STARTHIND, klein = A ? A.klein : 'farn', z = m.g.map((g, i) => { const o = m.o[i]; return o === 'wasser' ? '~' : o && hind[o] ? (hind[o].h ? 't' : 'f') : o && A && A.wand ? 'W' : o ? 'H' : g === d.path ? '#' : m.dc[i] ? ',' : '.'; });
     for (const h of d.houses || []) { const i = (h.y + h.h) * m.w + h.x + h.door; if (z[i] !== '~') z[i] = '#'; }
-    // Bäume sind höher als eine Kachel. Wo sie Türen, Schilder oder Figuren verdecken würden, steht auf demselben gesperrten Feld ein Busch.
-    const p = z.slice(); for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (z[y * m.w + x] === 't' && (m.ents.some(e => Math.abs(e.x - x) < 2 && y > e.y && y - e.y < 3) || (d.houses || []).some(h => x >= h.x - 1 && x <= h.x + h.w && y >= h.y + h.h && y < h.y + h.h + 2))) p[y * m.w + x] = 'f';
-    const br = m.ents.find(e => e.art === 'brunnen'); return m.k32 = { z, p, w: m.w, h: m.h, br: br && [br.x * T + 8, br.y * T - 7], st: {}, houses: d.houses || [] };
+    // Bäume sind höher als eine Kachel. Wo sie Türen, Schilder oder Figuren verdecken würden, steht auf demselben gesperrten Feld etwas Niedriges.
+    const p = m.o.map(o => hind[o] ? o : null); for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (z[y * m.w + x] === 't' && (m.ents.some(e => Math.abs(e.x - x) < 2 && y > e.y && y - e.y < 3) || (d.houses || []).some(h => x >= h.x - 1 && x <= h.x + h.w && y >= h.y + h.h && y < h.y + h.h + 2))) p[y * m.w + x] = A && A.alias && A.alias[klein] || klein;
+    const br = m.ents.find(e => e.art === 'brunnen'); return m.k32 = { z, p, A, hind, dc: m.dc, w: m.w, h: m.h, id: m.id, br: br && [br.x * T + 8, br.y * T - 7], st: {}, houses: d.houses || [] };
   },
   setze(k, x, y) { K = k; KX = x; KY = y; BRX = k.br ? k.br[0] : 0; BRY = k.br ? k.br[1] : -1e6; },
   stueck(k, a, b) {
     const key = a + ',' + b; if (k.st[key]) return k.st[key]; const X = a * STK, Y = b * STK, g = new Bild(STK, STK); this.setze(k, X, Y); boden(g);
     if (k.br) g.schatten(BRX - X + 5, BRY - Y + 11, 35, 15);
     for (const h of k.houses) g.fuell(h.x * T - X, (h.y + h.h) * T - Y, h.w * T + 10, 7, (x, y) => { const c = g.get(x, y); return c === LEER ? undefined : mal(c, .58, .62, .74); });
-    for (let y = Math.floor(Y / T) - 2; y <= (Y + STK) / T + 1; y++) for (let x = Math.floor(X / T) - 2; x <= (X + STK) / T + 1; x++) { const z = this.pfl(k, x, y); if (z === 't') g.schatten(x * T - X + 12, y * T - Y + 13, 17, 7, .68); if (z === 'f') g.schatten(x * T - X + 10, y * T - Y + 14, 11, 4); }
+    for (let y = Math.floor(Y / T) - 2; y <= (Y + STK) / T + 1; y++) for (let x = Math.floor(X / T) - 2; x <= (X + STK) / T + 1; x++) { const o = k.hind[this.pfl(k, x, y)]; if (o) g.schatten(x * T - X + (o.h ? 12 : 10), y * T - Y + (o.h ? 13 : 14), ...o.s, o.h ? .68 : .62); }
     return k.st[key] = { c: g.leinwand(), X, Y, l: teich(g), w: [] };
   },
   pfl: (k, x, y) => x < 0 || y < 0 || x >= k.w || y >= k.h ? '' : k.p[y * k.w + x],
@@ -187,15 +190,14 @@ const Welt32 = {
     const a0 = Math.max(0, Math.floor(ox / STK)), a1 = Math.min(Math.ceil(m.w * T / STK) - 1, Math.floor((ox + W - 1) / STK)), b0 = Math.max(0, Math.floor(oy / STK)), b1 = Math.min(Math.ceil(m.h * T / STK) - 1, Math.floor((oy + H - 1) / STK));
     for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const s = this.stueck(k, a, b); cx.drawImage(s.c, s.X - ox, s.Y - oy); if (s.l.length) { if (!s.w[f]) { this.setze(k, s.X, s.Y); s.w[f] = welle(s.l, s.X, s.Y, STK, STK, f); } cx.drawImage(s.w[f], s.X - ox, s.Y - oy); } }
     if (G.tick % 3 === 0) aussen: for (let b = Math.max(0, b0 - 1); b <= Math.min(Math.ceil(m.h * T / STK) - 1, b1 + 1); b++) for (let a = Math.max(0, a0 - 1); a <= Math.min(Math.ceil(m.w * T / STK) - 1, a1 + 1); a++) { const s = k.st[a + ',' + b]; if (!s) { this.stueck(k, a, b); break aussen; } if (s.l.length) for (let i = 0; i < 8; i++) if (!s.w[i]) { this.setze(k, s.X, s.Y); s.w[i] = welle(s.l, s.X, s.Y, STK, STK, i); break aussen; } } // Nachbarn und Wellen vorab, höchstens ein Bild alle 3 Takte
-    for (let y = Math.floor(oy / T) - 1; y <= (oy + H) / T + 2; y++) for (let x = Math.floor(ox / T) - 1; x <= (ox + W) / T + 1; x++) { const z = this.pfl(k, x, y); if (z !== 't' && z !== 'f') continue; const v = Math.floor(h2(x, y, 60) * 7), X = x * T, Y = y * T;
-      if (z === 'f') { L.push({ y: Y, d: () => cx.drawImage(merke('busch' + (v & 3), () => busch(v & 3).leinwand()), X - 4 - ox, Y - 3 - oy) }); continue; }
-      const px = X - 12 + Math.floor(h2(x, y, 61) * 5) - 2, py = Y - 29 + Math.floor(h2(x, y, 62) * 4) - 2, durch = Y > hy + 2 && blass(px + 7, py + 4, 27, 28);
-      L.push({ y: Y, d: () => { if (durch) cx.globalAlpha = .45; cx.drawImage(merke('baum' + v, () => baum(v).leinwand()), px - ox, py - oy); cx.globalAlpha = 1; } }); }
+    for (let y = Math.floor(oy / T) - 1; y <= (oy + H) / T + 2; y++) for (let x = Math.floor(ox / T) - 1; x <= (ox + W) / T + 1; x++) { const o = this.pfl(k, x, y), H1 = k.hind[o]; if (!H1) continue; const v = Math.floor(h2(x, y, 60) * H1.n), X = x * T, Y = y * T, B1 = merke('hind' + k.id + o + v, () => { const b = H1.f(v); return { c: b.leinwand(), w: b.w, h: b.h }; });
+      const px = X + (H1.dx ?? 8 - (B1.w >> 1)) + (H1.z ? Math.floor(h2(x, y, 61) * 5) - (H1.dx ? 0 : 2) : 0), py = Y + (H1.dy ?? 17 - B1.h) + (H1.z ? Math.floor(h2(x, y, 62) * 4) - (H1.dy ? 0 : 3) : 0), durch = H1.h && Y > hy + 2 && blass(px + B1.w * .17, py + 4, B1.w * .66, B1.h - 18);
+      L.push({ y: Y, d: () => { if (durch) cx.globalAlpha = .45; cx.drawImage(B1.c, px - ox, py - oy); cx.globalAlpha = 1; } }); }
     for (const h of k.houses) { const t = h.h === 7, X = h.x * T - 6 - ox, Y = (h.y + h.h) * T - (t ? 170 : 97) - oy, n = 'haus' + h.roof + h.w + h.h, durch = hy < (h.y + h.h - 1) * T && blass(X + ox + 8, Y + oy + 4, h.w * T - 6, 60);
       if (X > W || Y > H || X + h.w * T + 12 < 0 || Y + 175 < 0) continue;
       L.push({ y: (h.y + h.h - 1) * T, d: () => { if (durch) cx.globalAlpha = .5; cx.drawImage(merke(n, () => (t ? turm() : haus(h.w, h.door, DACH[h.roof], ZEICHEN[h.roof])).leinwand()), X, Y); cx.globalAlpha = 1; if (!t) for (let i = 0; i < 4; i++) { const p = (G.tick / 3 + i * 14) % 56, s = p >> 3; cx.drawImage(merke('rauch' + s, () => rauch(s).leinwand()), Math.round(X + h.w * T - 14 + p * .35 + Math.sin(p / 8 + i) * 2 - 8), Math.round(Y - 1 - p * .5 - 8)); } } }); }
   },
-  licht(m, ox, oy) { cx.save(); if (m.d.room) { cx.beginPath(); cx.rect(-ox, -oy - WANDH, m.w * T, m.h * T + WANDH); cx.clip(); } const n = m.d.room ? 'lichtRaum' : 'lichtTag'; cx.drawImage(merke(n, () => { const c = mk(W, H), q = c.getContext('2d'); let g; if (m.d.room) { g = q.createRadialGradient(150, 96, 40, 160, 120, 210); g.addColorStop(0, 'rgba(255,220,150,.16)'); g.addColorStop(.55, 'rgba(255,190,120,.03)'); g.addColorStop(1, 'rgba(16,8,40,.5)'); } else { g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,214,140,.20)'); g.addColorStop(.45, 'rgba(255,200,140,.05)'); g.addColorStop(1, 'rgba(40,30,90,.24)'); } q.fillStyle = g; q.fillRect(0, 0, W, H); return c; }), 0, 0); cx.restore(); }
+  licht(m, ox, oy) { cx.save(); if (m.d.room) { cx.beginPath(); cx.rect(-ox, -oy - WANDH, m.w * T, m.h * T + WANDH); cx.clip(); } const n = m.d.room ? 'lichtRaum' : 'licht' + m.id, F = GEB[m.id] ? GEB[m.id].licht : ['rgba(255,214,140,.20)', 'rgba(255,200,140,.05)', 'rgba(40,30,90,.24)']; cx.drawImage(merke(n, () => { const c = mk(W, H), q = c.getContext('2d'); let g; if (m.d.room) { g = q.createRadialGradient(150, 96, 40, 160, 120, 210); g.addColorStop(0, 'rgba(255,220,150,.16)'); g.addColorStop(.55, 'rgba(255,190,120,.03)'); g.addColorStop(1, 'rgba(16,8,40,.5)'); } else { g = q.createLinearGradient(0, 0, W, H); g.addColorStop(0, F[0]); g.addColorStop(.45, F[1]); g.addColorStop(1, F[2]); } q.fillStyle = g; q.fillRect(0, 0, W, H); return c; }), 0, 0); cx.restore(); }
 };
 const rauch = s => new Bild(16, 16).fuell(0, 0, 16, 16, (x, y) => { const R = 2 + s * .7; if (Math.hypot(x - 8, y - 8) > R || BAYER[(y & 3) * 4 + (x & 3)] / 16 < s / 7.5) return; return hex(x + y < 16 ? '#e8e4ec' : '#b8b4c8'); });
 // Questzeichen: Sprechblase mit Ausrufezeichen, gelb für die Hauptquest, blau für Nebenquests

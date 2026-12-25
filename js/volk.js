@@ -37,7 +37,7 @@ const RICHTUNG = { up: 'hinten', down: 'vorn', left: 'links', right: 'rechts' };
 function figBild(spec, dir, f = 0, zu = false) { if (typeof spec === 'string') return art(spec); if (spec.wer) return art(spec.wer); const n = nameZu(spec), key = n + dir + f + zu; return flaechen[key] || (flaechen[key] = gestalt(n, RICHTUNG[dir], f === 3 ? 0 : f, zu).leinwand()); }
 // Porträt 48 x 48: gemalt, sonst der doppelt große Kopf der Spielfigur
 function kopfBild(spec, mund = false, zu = false) {
-  if (typeof spec === 'string') return art(spec); const n = nameZu(spec), key = 'kopf' + n + mund + zu; if (flaechen[key]) return flaechen[key];
+  if (typeof spec === 'string') return kopf32(spec); const n = nameZu(spec), key = 'kopf' + n + mund + zu; if (flaechen[key]) return flaechen[key];
   if (GEMALT[n] || n === 'slapshot') return flaechen[key] = malPortraet(n, mund ? 1 : 0, zu ? 1 : 0).leinwand();
   const b = new Bild(48, 48).fuell(0, 0, 48, 48, (x, y) => ton(rampe('#1c2440 #2c3c5c #48607c #7490a0'), .9 - Math.hypot(x - 10, y - 8) / 46, x, y, .9)), c = b.leinwand(), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(figBild(spec, 'down', 0, zu), 2, 2, 24, 24, 0, 0, 48, 48); if (mund) { q.fillStyle = '#481820'; q.fillRect(22, 40, 4, 3); } return flaechen[key] = c;
 }

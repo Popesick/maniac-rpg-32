@@ -2,7 +2,7 @@
 
 Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln bleiben. Das alte Repo wird nur gelesen.
 
-**Stand:** Schritte 1 bis 3 sind fertig. Das ganze Spiel läuft im neuen Projekt. In neuer Grafik: Startseite, Anmeldebüro, Kims Laden, Gasthaus, Turm der Suchfunktion, alle Figuren, Fenster, Menüs und Titelbild. Die übrigen Gebiete, Gegner und das Politik-Forum haben noch die alte Grafik.
+**Stand:** Schritte 1 bis 5 sind fertig. Startseite, alle zehn Gebiete, Innenräume, Arenen, Figuren, Gegner, Boss-Endformen und Kampfplätze haben neue Grafik. Nur das Politik-Forum (3D-Ansicht) hat noch alte Wände, eigene Gegner und den alten Obertroll.
 
 ## Stil, wie in der Probe umgesetzt
 
@@ -37,9 +37,9 @@ Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final F
 1. **Fundament.** Fertig. Story, Daten, Figurentexte und Kampfregeln sind unverändert übernommen.
 2. **Startseite spielbar.** Fertig, samt den vier Häusern von innen.
 3. **Figuren.** Fertig. Begleiter, Mods und Newbie sind einzeln gestaltet, alle übrigen übersetzt `js/volk.js` aus den alten Beschreibungen.
-4. **Übrige Karten.** Als Nächstes: Dschungel, Wüste und die anderen Gebiete, Arenen.
-5. **Kampf.** Hintergründe je Gebiet, Gegner etwa 48×48, Bosse etwa 96×96, Effekte.
-6. **Politik-Forum.** Neue Wandtexturen und Gegner für die 3D-Ansicht.
+4. **Übrige Karten.** Fertig: zehn Gebiete und fünf Arenen, beschrieben in `js/gebiete.js`.
+5. **Kampf.** Fertig: Kampfplatz je Gebiet mit Landschaftsstreifen, Gegner etwa 40×42, Großgegner und Boss-Endformen bis 96×92. Die Trefferzahlen und Funken sind noch wie früher.
+6. **Politik-Forum.** Als Nächstes: neue Wandtexturen und Gegner für die 3D-Ansicht.
 7. **Abschluss.** Titelbild, Symbol, Handy, Offline-Betrieb, Veröffentlichung.
 
 Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder zur Ansicht.
@@ -61,4 +61,3 @@ Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder z
 
 - Die Gesichter sind Platzhalter. Echte Gesichter nur mit Zustimmung der Beteiligten.
 - Ob die übrigen Forenfiguren später auch Porträts bekommen.
-- Die Kampfformen der Mods (z. B. Quizmaster Omega) kommen mit Schritt 5.

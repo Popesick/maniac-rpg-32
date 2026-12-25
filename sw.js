@@ -1,6 +1,6 @@
 // Offline-Betrieb der installierten App: erst Netz (damit Updates sofort ankommen), sonst der letzte geladene Stand
 const NAME = 'mf32-1'; // nicht „maniac-rpg-…“: Das alte Spiel auf derselben Domain räumt solche Caches weg
-const DATEIEN = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/icon-180.png', 'icons/favicon.svg', 'icons/favicon-32.png', 'favicon.ico', ...['pixel', 'core', 'art', 'figuren', 'baukasten', 'leute', 'portraits', 'volk', 'welt32', 'raum32', 'data', 'world', 'dungeon', 'battle', 'npcs', 'story', 'maps', 'politik', 'main', 'touch'].map(n => `js/${n}.js`)];
+const DATEIEN = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/icon-180.png', 'icons/favicon.svg', 'icons/favicon-32.png', 'favicon.ico', ...['pixel', 'core', 'art', 'figuren', 'baukasten', 'leute', 'portraits', 'volk', 'welt32', 'raum32', 'gebiete', 'monster', 'bosse', 'data', 'world', 'dungeon', 'battle', 'npcs', 'story', 'maps', 'politik', 'main', 'touch'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 // Andere Projekte teilen sich die Domain: nur eigene Caches aufräumen
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('mf32-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));

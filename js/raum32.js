@@ -5,13 +5,17 @@ const RAUMART = {
   buero: { b: 'fliese', w: '#5c5468 #8c8494 #bcb4bc #dcd8d8 #f4f0ec', p: '#2c3c5c #44587c #6480a4 #90acc8', bilder: ['fenster', 'uhr'] },
   laden: { b: 'dielen', w: '#5c3c2c #8c6444 #c09868 #e0c494 #f4e4bc', p: '#381c18 #5c3024 #885034 #b07c4c', bilder: ['fenster', 'lampe'] },
   gasthaus: { b: 'dielen', w: '#54402c #847050 #b8a478 #dccca0 #f0e8c4', p: '#2c1814 #4c2c1c #74482c #9c6c40', bilder: ['geweih', 'lampe'] },
+  arena_slap: { b: 'dielen', w: '#4c2c24 #7c4c34 #ac7c4c #d0ac70 #ecd8a0', p: '#241418 #48242c #743c3c #a06050', bilder: ['lampe', 'geweih'] },
+  arena_flo: { b: 'teppich', w: '#483c30 #746450 #a89878 #d0c4a0 #f0e8c8', p: '#28180c #4c3018 #7c5428 #ac8040', bilder: ['fenster', 'uhr'] },
+  arena_levi: { b: 'kabel', w: '#101c28 #1c3444 #305464 #508490 #8cc4c4', p: '#0c1420 #182838 #2c4858 #4c7888', bilder: ['lampe', 'lampe'] },
+  arena_rocco: { b: 'arena', w: '#54281c #844830 #b47850 #d8a878 #f4d4a8', p: '#381418 #642424 #983c30 #c8644c', bilder: ['fenster', 'fenster'] },
+  arena_sui: { b: 'fliese', w: '#343c58 #586484 #8c98b4 #c0c8d8 #f0f4f8', p: '#1c2440 #303c60 #506090 #8090b8', bilder: ['uhr', 'fenster'] },
   turm: { b: 'teppich', w: '#2c2040 #443460 #645088 #8c74ac #b8a4cc', p: '#1c142c #302448 #4c3c6c #705c94', bilder: ['fenster', 'lampe'] }
 };
 function raumBild(m) {
   const A = RAUMART[m.id], w = m.w * T, h = m.h * T, b = new Bild(w, h + WANDH), Wd = rampe(A.w), P = rampe(A.p), D = rampe('#0c0a14 #1c1826 #2c2638 #443c50'), oben = WANDH + T; // oben = Unterkante Rückwand
   b.fuell(T, oben, w - 2 * T, h - T, (x, Y) => { const y = Y - WANDH, l = (Y - oben < 5 ? -.2 : 0) + (x - T < 4 ? -.12 : 0);
-    if (A.b === 'dielen') { const z = Math.floor(y / 8), v = h2(z, 1) * 60 | 0, i = Math.floor((x + v) / 44), k = (x + v) % 44; return ton(HOLZ, y % 8 === 7 || k === 0 ? .2 : .56 + (h2(i, z, 2) - .5) * .2 + (rausch(x / 14, y / 1.4, 3) - .5) * .22 + (y % 8 === 0 ? .1 : 0) + l, x, y, .35); }
-    if (A.b === 'fliese') { const F = rampe('#3c4c70 #54688c #7088a8 #90a8c0 #b4c8d4'), s = (x >> 4) + (y >> 4) & 1; return ton(F, (x % 16 === 15 || y % 16 === 15 ? .1 : x % 16 === 0 || y % 16 === 0 ? .85 : s ? .62 : .46) + (h2(x >> 4, y >> 4, 4) - .5) * .12 + l, x, y, .4); }
+    if (A.b === 'dielen') return parkett(x, y, l); if (A.b === 'fliese') return fliese(x, y, l); if (RAUMBODEN[A.b]) return RAUMBODEN[A.b](x, y);
     const R = rampe('#3c1030 #641c48 #8c3060 #b45078 #dc8c98'), G2 = rampe('#7c5018 #b88028 #f0c848'), ex = Math.min(x - T - 14, w - T - 15 - x), ey = Math.min(y - T - 26, h - 12 - y); if (ex > 0 && ey > 0) { const e = Math.min(ex, ey); if (e < 2 || e === 5) return G2[e === 5 ? 1 : 2]; const u = (x % 24) - 12, v = (y % 24) - 12; return ton(R, Math.abs(Math.abs(u) + Math.abs(v) - 7) < 1 ? .72 : e < 5 ? .3 : .46 + (h2(x, y, 5) - .5) * .12, x, y, .3); }
     const s = stein(x, y + 3000); return ton(rampe('#28243c #3c3654 #544c70 #70688c'), s.k < 1 ? 0 : .5 + (h2(s.id, 9) - .5) * .4 + (s.licht ? .2 : 0) + l, x, y, .3); });
   // Rückwand: Putz oben, Vertäfelung unten
@@ -23,6 +27,8 @@ function raumBild(m) {
   for (let i = 0; i < frei.length && n < 2; i++) if (frei[i + 1] === frei[i] + 1) { schmuck(b, A.bilder[n++], frei[i] * T + 5, 6, m); i++; }
   return b.leinwand();
 }
+const FLIESE = rampe('#3c4c70 #54688c #7088a8 #90a8c0 #b4c8d4');
+const fliese = (x, y, l = 0) => { const s = (x >> 4) + (y >> 4) & 1; return ton(FLIESE, (x % 16 === 15 || y % 16 === 15 ? .1 : x % 16 === 0 || y % 16 === 0 ? .85 : s ? .62 : .46) + (h2(x >> 4, y >> 4, 4) - .5) * .12 + l, x, y, .4); };
 function schmuck(b, art, X, Y, m) {
   if (art === 'fenster') { b.fuell(X, Y - 1, 22, 20, (x, y) => { const i = x - X, j = y - Y + 1; if (i < 2 || i > 19 || j < 2 || j > 17 || i === 10 || i === 11 || j === 9) return HOLZ[i < 2 || j < 2 ? 4 : 2]; return ton(rampe('#5c9cd0 #90ccec #c8ecf8 #f8fcfc'), .9 - j / 24 - (i > 11 ? .12 : 0), x, y, .7); });
     b.fuell(X - 10, WANDH + T, 60, 58, (x, y) => { const j = y - WANDH - T, l = x - X - j * .45; if (l < 0 || l > 22 || Math.abs(l - 11) < 1.2) return; const c = b.get(x, y); return c === LEER || (BAYER[(y & 3) * 4 + (x & 3)] / 16) < j / 60 ? undefined : misch(c, hex('#fff0b8'), .3); }); }
@@ -44,5 +50,5 @@ function bett() { const b = new Bild(20, 34); b.fuell(1, 1, 18, 32, (x, y) => { 
 function ausgang() { const b = new Bild(24, 20); b.fuell(4, 2, 16, 16, (x, y) => ton(rampe('#5c3c30 #8c6c4c #d0b078 #fcecb4'), (y - 2) / 14, x, y, .8)); b.fuell(6, 0, 12, 7, (x, y) => (x === 6 || x === 17 || y === 0 || y === 6) ? hex('#7c2430') : hex((x + y) & 1 ? '#c84c48' : '#b03c3c')); return b; }
 function raumZeichne(m, ox, oy, L) {
   cx.drawImage(merke('raum' + m.id, () => raumBild(m)), -ox, -oy - WANDH);
-  for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) { const o = m.o[y * m.w + x]; if (!o) continue; if (!MOEBEL[o]) { L.push({ y: y * T, d: () => cx.drawImage(art(o), x * T - ox, y * T - oy) }); continue; } const v = o === 'regal' ? x * 7 + y : 0, M = merke('moebel' + o + v + (m.id === 'buero'), () => { const r = MOEBEL[o](v, m.id === 'buero'); return { ...r, c: r.b.leinwand() }; }); L.push({ y: y * T, d: () => cx.drawImage(M.c, x * T + M.dx - ox, y * T + M.dy - oy) }); }
+  for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) { const o = m.o[y * m.w + x]; if (!o) continue; if (!MOEBEL[o]) { const b = bild32(o) || art(o); L.push({ y: y * T, d: () => cx.drawImage(b, x * T + 8 - (b.width >> 1) - ox, y * T + 16 - b.height - oy) }); continue; } const v = o === 'regal' ? x * 7 + y : 0, M = merke('moebel' + o + v + (m.id === 'buero'), () => { const r = MOEBEL[o](v, m.id === 'buero'); return { ...r, c: r.b.leinwand() }; }); L.push({ y: y * T, d: () => cx.drawImage(M.c, x * T + M.dx - ox, y * T + M.dy - oy) }); }
 }

@@ -71,7 +71,7 @@ async function cheatMenu() {
     if (!Object.values(an).some(Boolean)) { sfx('no'); toast('Kein Cheat ausgewählt. Wie ehrlich!'); continue; } break;
   }
   const t0 = G.tick, B1 = push({ draw() { const p = Math.min(1, (G.tick - t0) / 110); dosBox(60, 98, 200, 44, 'Cheats werden aktiviert'); rect(76, 116, 168, 10, C.k); rect(76, 116, Math.round(168 * p * p * .99), 10, C.N); } }); await wait(115); drop(B1); sfx('no'); G.shake = 14;
-  const Z = push({ draw() { rect(0, 0, W, H, C.b); for (let i = 0; i < 2; i++) { cx.strokeStyle = i ? C.y : C.w; cx.strokeRect(8.5 + i * 4, 8.5 + i * 4, W - 17 - i * 8, H - 17 - i * 8); } const a = art('leviathan'); cx.drawImage(a, 124, 34 + Math.round(Math.sin(G.tick / 14) * 3), 72, 72); ctext("Winners don't use cheats.", 130, C.w); ctext('Only Levi does.', 150, C.C); if (G.tick >> 5 & 1) ctext('Enter: ehrlich weiterspielen', 206, C.y); } });
+  const Z = push({ draw() { rect(0, 0, W, H, C.b); for (let i = 0; i < 2; i++) { cx.strokeStyle = i ? C.y : C.w; cx.strokeRect(8.5 + i * 4, 8.5 + i * 4, W - 17 - i * 8, H - 17 - i * 8); } cx.drawImage(bild32('leviathan'), 115, 26 + Math.round(Math.sin(G.tick / 14) * 3)); ctext("Winners don't use cheats.", 130, C.w); ctext('Only Levi does.', 150, C.C); if (G.tick >> 5 & 1) ctext('Enter: ehrlich weiterspielen', 206, C.y); } });
   await wait(30); clearKeys(); await pause(); drop(Z);
 }
 /* ---------- Spielstand als Text übertragen (anderes Gerät, Sicherung) ---------- */

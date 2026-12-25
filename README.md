@@ -27,6 +27,8 @@ Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei 
 | `js/volk.js` | übersetzt alle anderen Figuren aus `npcs.js` in den Baukasten |
 | `js/welt32.js` | Landschaft, Häuser, Brunnen, Gegenstände. `NEU` zählt die umgestellten Karten auf |
 | `js/raum32.js` | Innenräume und Möbel |
+| `js/gebiete.js` | Boden, Wege, Gewässer, Hindernisse und Licht je Gebiet, Kampfplätze |
+| `js/monster.js`, `js/bosse.js` | Gegner, Gegenstände, große Kampfformen |
 | `js/core.js`, `world.js`, `battle.js`, `main.js` | Spielkern wie im alten Spiel, zeichnet mit der neuen Grafik |
 | `js/data.js`, `story.js`, `npcs.js`, `politik.js`, `dungeon.js`, `maps.js` | Inhalte aus dem alten Spiel |
 | `js/art.js` | alte Grafik für alles, was noch nicht umgestellt ist |

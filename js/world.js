@@ -117,19 +117,20 @@ const World = {
     S.party.slice(1).forEach((k, i) => { const [a, b, q] = this.trail[i], p = this.trail[i + 1] || this.trail[i], fx = a * T + (p[0] - a) * f * T, fy = b * T + (p[1] - b) * f * T; if (a === this.x && b === this.y) return; L.push({ y: fy, d: () => figAuf(lookOf(k), p[0] !== a || p[1] !== b ? (a > p[0] ? 'right' : a < p[0] ? 'left' : b > p[1] ? 'down' : 'up') : q, wf, Math.round(fx - ox), Math.round(fy - oy)) }); });
     L.push({ y: hy + 1, d: () => figAuf(heroLook(), this.dir, wf, Math.round(hx - ox), Math.round(hy - oy)) });
     L.sort((a, b) => a.y - b.y).forEach(l => l.d()); if (neu) Welt32.licht(m, ox, oy);
-    if (m.d.dunkel) { const g = cx.createRadialGradient(hx - ox + 8, hy - oy + 8, 40, hx - ox + 8, hy - oy + 8, 150); g.addColorStop(0, 'rgba(0,0,20,0)'); g.addColorStop(1, 'rgba(0,0,20,.85)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    if (m.d.dunkel) { const g = cx.createRadialGradient(hx - ox + 8, hy - oy + 8, 40, hx - ox + 8, hy - oy + 8, 150); g.addColorStop(0, 'rgba(0,0,20,0)'); g.addColorStop(1, 'rgba(0,0,20,.62)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
     if (!G.busy) { for (const k of this.marks()) { const e = k.e, x = e.x * T - ox + 2, y = e.y * T - oy - (e.k === 'npc' || e.spr ? 37 : e.k === 'link' && !e.door ? 40 : 24) - (G.tick >> 4 & 1); if (x > -12 && x < W && y > -16 && y < H) cx.drawImage(merke('ziel' + !!k.main, () => zielblase(k.main).leinwand()), x, y); }
       const s = '#' + acct(); rect(W - tlen(s) * 6 - 9, 3, tlen(s) * 6 + 6, 11, C.k); text(s, W - tlen(s) * 6 - 6, 5, C.C); }
     if (this.banner && this.banner.t > G.tick && !G.layers.length) { const n = this.banner.n, w = tlen(n) * 6 + 24; dosBox((W - w) >> 1, 20, w, 22); ctext(n, 27, C.w); }
   },
   drawEnt(e, x, y) {
     if (e.k === 'npc' && NPC[e.who || e.id].spr) return figAuf(NPC[e.who || e.id].spr, e.dir, 0, x, y); if (e.spr) return figAuf(e.spr, e.dir, 0, x, y); if (ding32(e, x, y, this.m)) return;
+    if (e.k !== 'link' || e.art) { const n = e.k === 'npc' ? NPC[e.who || e.id].art : typeof e.art === 'function' ? e.art() : e.art, b = n && bild32(n); if (b) { const h = e.k === 'foe' ? Math.round(Math.sin(G.tick / 18)) : 0, w = Math.min(b.width, 60); cx.globalAlpha = .36; cx.drawImage(schattenB(), x + 8 - (w >> 1), y + 9, w, w > 34 ? 11 : 8); cx.globalAlpha = 1; cx.drawImage(b, x + 8 - (b.width >> 1), y + 16 - b.height + h); return; } }
     let im; if (e.k === 'npc') im = art(NPC[e.who || e.id].art); else if (e.k === 'chest') im = art(S.f['t_' + this.m.id + e.id] ? 'truheauf' : 'truhe'); else if (e.k === 'save') im = art('marke'); else if (e.k === 'sign') im = art('schild'); else if (e.k === 'link') { if (e.art) im = art(e.art); else if (e.door) { rect(x + 2, y, 12, 16, C.e); rect(x + 3, y + 1, 10, 15, C.k); rect(x + 10, y + 8, 2, 2, C.y); return; } else im = art(linkOpen(e) === true ? 'link' : 'link|B=r,C=R,b=d'); }
     else im = e.spr ? charFrame(e.spr, e.dir, 0) : art(typeof e.art === 'function' ? e.art() : e.art);
     if (im.width > 16) cx.drawImage(im, x - 8, y - 16, 32, 32); else if (e.big) cx.drawImage(im, x - 8, y - 16, 32, 32); else cx.drawImage(im, x, y - (e.k === 'npc' ? 2 : 0));
   }
 };
-function entImg(e) { if (e.k === 'npc') return figQuadrat(NPC[e.who || e.id].spr); if (e.k === 'chest') return art(F('t_' + S.map + e.id) ? 'truheauf' : 'truhe'); if (e.k === 'save') return art('marke'); if (e.k === 'sign') return art('schild'); return e.spr ? figQuadrat(e.spr) : art(typeof e.art === 'function' ? e.art() : e.art); }
+function entImg(e) { if (e.k === 'npc') return figQuadrat(NPC[e.who || e.id].spr); if (e.k === 'chest') return art(F('t_' + S.map + e.id) ? 'truheauf' : 'truhe'); if (e.k === 'save') return art('marke'); if (e.k === 'sign') return art('schild'); return e.spr ? figQuadrat(e.spr) : quadrat32(typeof e.art === 'function' ? e.art() : e.art); }
 const linkOpen = e => e.need ? e.need() : true;
 async function go(map, pt, snd = 'door') { sfx(snd); await fade(1); World.load(map, pt); if (S.f['v_' + map] === undefined) { S.f['v_' + map] = 1; } autosave(); await fade(0); }
 async function fade(out) { const L = push({ a: 0, draw() { const n = Math.round(this.a * 8); for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) rect(x + 8 - n, y + 8 - n, n * 2, n * 2, C.k); } }); for (let i = 0; i <= 8; i++) { L.a = out ? i / 8 : 1 - i / 8; await wait(2); } if (out) { G.fadeL && drop(G.fadeL); G.fadeL = L; } else { drop(L); if (G.fadeL) { drop(G.fadeL); G.fadeL = null; } } }

@@ -189,7 +189,7 @@ async function say(who, txt, o = {}) {
     const pg = pages[i], total = pg.reduce((a, l) => a + tlen(l), 0), y0 = top ? 6 : H - 64; G.chars += total;
     const L = push({ n: 0, done: false, draw() {
       nesBox(4, y0, 312, 60);
-      if (pic) { rect(9, y0 + 5, 50, 50, '#181828'); rect(9, y0 + 5, 50, 1, '#c8c8d8'); rect(9, y0 + 5, 1, 50, '#c8c8d8'); if (p.spr) cx.drawImage(kopfBild(p.spr, L.n % 6 < 3 && !L.done, G.tick % 170 < 5), 10, y0 + 6); else cx.drawImage(art(p.art), 10, y0 + 6, 48, 48); }
+      if (pic) { rect(9, y0 + 5, 50, 50, '#181828'); rect(9, y0 + 5, 50, 1, '#c8c8d8'); rect(9, y0 + 5, 1, 50, '#c8c8d8'); if (p.spr) cx.drawImage(kopfBild(p.spr, L.n % 6 < 3 && !L.done, G.tick % 170 < 5), 10, y0 + 6); else cx.drawImage(kopf32(p.art), 10, y0 + 6, 48, 48); }
       if (p) { const w = tlen(p.n) * 6 + 10, ny = top ? y0 + 56 : y0 - 7; rect(11, ny - 1, w + 2, 13, '#181828'); rect(12, ny, w, 11, '#c8c8d8'); rect(13, ny + 1, w - 2, 9, '#182464'); text(p.n, 17, ny + 2, C.y); }
       let left = L.n; pg.forEach((l, j) => { if (left > 0) text(l, pic ? 63 : 13, y0 + 10 + j * 11, C.w, C.y, left); left -= tlen(l); });
       if (L.done && !L.hold && G.tick % 40 < 26) text('▼', 302, y0 + 48, C.w);

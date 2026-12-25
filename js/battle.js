@@ -1,30 +1,30 @@
 'use strict';
 // Rundenkampf auf einem 10x4-Raster: Gegner links (Spalten 0-3), Gruppe rechts (7-9)
-let B = null; const CS = 32, FY = 24;
+let B = null; const CS = 32, FY = 40, RH = 28; // Felder 32 x 28, darüber ein Streifen Landschaft
 const live = a => a.filter(u => u.hp > 0);
 const all = () => B.party.concat(B.foes);
 const eff = (u, k) => { let v = u[k]; const s = u.s; if (k === 'st' || k === 'in') { if (s.up) v *= 1.35; if (s.down) v *= .7; } if (k === 'df') { if (s.hard) v *= 1.5; if (s.soft) v *= .6; } if (k === 'tp') { if (s.fast) v *= 1.5; if (s.slow) v *= .5; } return v; };
 function mkFoe(k, lv) { const e = EN[k], m = e.m, [hh, hs] = k !== 'golem' && ENC[S.map] && ENC[S.map].hart || [1, 1]; return { k, n: e.n, lv, art: e.art, hp: Math.round((14 + 11 * lv) * m[0] * (e.big ? 1 + (hh - 1) * .4 : hh)), st: (6 + 2.5 * lv) * m[1] * hs, in: (6 + 2.5 * lv) * m[2] * hs, df: (5 + 1.6 * lv) * m[3], tp: (8 + .7 * lv) * m[4], weak: e.weak, res: e.res, sk: e.sk, say: e.say, tag: e.tag, big: e.big, s: {}, sh: 0, side: 1 }; }
 function mkHero(k, i) { const q = stats(k), m = S.mem[k], e = m.eq, front = ['hero', 'snatcher', 'edge', 'derrick', 'bomber'].includes(k); return { k, look: lookOf(k), n: nameOf(k), hp: Math.min(m.hp, q.hp), mhp: q.hp, mp: Math.min(m.mp, q.mp), mmp: q.mp, st: q.st, in: q.in, df: q.df, tp: q.tp, s: {}, sh: 0, side: 0, x: front ? 7 : 8, y: i, imm: 'waz'.split('').map(s => e[s] && EQ[e[s]].imm).filter(Boolean) }; }
 const lanes = u => u.big ? [1, 2] : [u.y];
-const ux = u => u.x * CS + (u.big ? 24 : 16) + (u.ax || 0), uy = u => FY + u.y * CS + (u.big ? 32 : 16);
+const ux = u => u.x * CS + (u.big ? 24 : 16) + (u.ax || 0), uy = u => FY + u.y * RH + (u.big ? 28 : 12);
 
 /* ---------- Anzeige ---------- */
 function drawBattle() {
   const g = B.bg; const sx = G.shake ? rnd(5) - 2 : 0;
   rect(0, 0, W, H, C.k); cx.save(); cx.translate(sx, sx);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) { cx.drawImage(ground(x > 3 && x < 7 ? B.path : g, (x * 7 + y * 3) % 8), x * CS, FY + y * CS, CS, CS); }
-  cx.fillStyle = 'rgba(0,0,0,.28)'; for (let x = 0; x <= 10; x++) cx.fillRect(x * CS, FY, 1, 128); for (let y = 0; y <= 4; y++) cx.fillRect(0, FY + y * CS, W, 1);
-  cx.fillStyle = 'rgba(0,0,60,.18)'; cx.fillRect(7 * CS, FY, 3 * CS, 128);
-  for (const f of B.foes) if (f.charge && f.hp > 0) for (const [a, b] of f.charge.cells) { cx.fillStyle = G.tick >> 3 & 1 ? 'rgba(255,40,40,.6)' : 'rgba(170,0,0,.35)'; cx.fillRect(a * CS + 1, FY + b * CS + 1, CS - 1, CS - 1); }
-  if (B.cur) { cx.fillStyle = 'rgba(255,255,85,.35)'; cx.fillRect(B.cur.x * CS + 1, FY + B.cur.y * CS + 1, CS - 1, CS - 1); }
+  const platz = kampfplatz(g, B.path); if (platz) cx.drawImage(platz, 0, 24); else for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) { cx.drawImage(ground(x > 3 && x < 7 ? B.path : g, (x * 7 + y * 3) % 8), x * CS, 24 + y * CS, CS, CS); }
+  cx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = 0; x <= 10; x++) cx.fillRect(x * CS, FY, 1, 112); for (let y = 0; y <= 4; y++) cx.fillRect(0, FY + y * RH, W, 1);
+  cx.fillStyle = 'rgba(0,0,60,.18)'; cx.fillRect(7 * CS, FY, 3 * CS, 112);
+  for (const f of B.foes) if (f.charge && f.hp > 0) for (const [a, b] of f.charge.cells) { cx.fillStyle = G.tick >> 3 & 1 ? 'rgba(255,40,40,.6)' : 'rgba(170,0,0,.35)'; cx.fillRect(a * CS + 1, FY + b * RH + 1, CS - 1, RH - 1); }
+  if (B.cur) { cx.fillStyle = 'rgba(255,255,85,.35)'; cx.fillRect(B.cur.x * CS + 1, FY + B.cur.y * RH + 1, CS - 1, RH - 1); }
   for (const u of all().sort((a, b) => a.y - b.y)) {
     if (u.gone) continue; const dead = u.hp <= 0; if (dead && u.side) continue;
-    let im, s = u.big ? 72 : 32; if (u.look) im = figBild(u.look, u.side ? 'right' : 'left', u.side === 0 && B.cur === u && G.tick >> 3 & 1 ? 1 : 0); else im = art(u.art);
-    if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * CS + (u.big ? (64 - s) / 2 : -3) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
+    let im, s = u.big ? 72 : 32; if (u.look) im = figBild(u.look, u.side ? 'right' : 'left', u.side === 0 && B.cur === u && G.tick >> 3 & 1 ? 1 : 0); else im = bild32(u.art) || art(u.art); const nativ = !u.look && !!bild32(u.art);
+    if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * RH + (u.big ? 56 - s : -6) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
     if (u.fl && u.fl > G.tick) { im = G.tick & 2 ? whiteOf(im) : im; x += G.tick & 2 ? 2 : -2; }
     cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x + s * .15, y + s * .92, s * .7, 3);
-    if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore(); } else if (im.width === FB) { const z = u.big ? 2 : 1; cx.drawImage(im, x + s / 2 - FB / 2 * z, y + s - FH * z + 1, FB * z, FH * z); } else cx.drawImage(im, x, y, s, s);
+    if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore(); } else if (nativ) cx.drawImage(im, Math.round(x + s / 2 - im.width / 2), Math.round(y + s - im.height + 1)); else if (im.width === FB) { const z = u.big ? 2 : 1; cx.drawImage(im, x + s / 2 - FB / 2 * z, y + s - FH * z + 1, FB * z, FH * z); } else cx.drawImage(im, x, y, s, s);
     if (u.sh > 0) { cx.strokeStyle = G.tick >> 2 & 1 ? C.C : C.B; cx.strokeRect(x - 1.5, y - 1.5, s + 3, s + 3); }
     const st = Object.keys(u.s); st.slice(0, 4).forEach((k, i) => { rect(x + i * 7, y - 4, 6, 4, C[STT[k][1]]); });
     if (u.side && !dead) bar(x + 2, y + s, s - 4, u.hp, u.mhp, u.boss ? C.R : C.N, 2);
