@@ -1,0 +1,18 @@
+// Prüft Karten, Texte und Daten statisch: Ist alles erreichbar, passt jeder Verweis, kennt der Font jedes Zeichen?
+import { chromium } from 'playwright-core'; import { fileURLToPath } from 'url'; import path from 'path'; import fs from 'fs';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' }); const p = await b.newPage(); p.on('pageerror', e => { console.log('SEITENFEHLER', e.message); process.exitCode = 1; });
+await p.addInitScript(() => { window.NOBOOT = 1; }); await p.goto('file://' + root + '/index.html');
+const out = await p.evaluate(() => {
+  const bad = []; newState('T', 0);
+  for (const id in MAPS) { const M = buildMap(id), at = (x, y) => y * M.w + x; const solid = new Set(M.ents.filter(e => e.k !== 'link' && !e.touch && !e.weg).map(e => at(e.x, e.y)));
+    const s = M.ents.find(e => e.k === 'link'), seen = new Uint8Array(M.w * M.h), q = [at(s.x, s.y)]; seen[q[0]] = 1; while (q.length) { const c = q.pop(), x = c % M.w, y = c / M.w | 0; for (const [dx, dy] of Object.values(DIR)) { const X = x + dx, Y = y + dy, n = at(X, Y); if (X < 0 || Y < 0 || X >= M.w || Y >= M.h || seen[n] || M.o[n] || solid.has(n)) continue; seen[n] = 1; q.push(n); } }
+    for (const e of M.ents) { const ok = e.k === 'link' ? seen[at(e.x, e.y)] : Object.values(DIR).some(([a, c]) => seen[at(e.x + a, e.y + c)]); if (!ok) bad.push(`${id}: ${e.id} (${e.x},${e.y}) unerreichbar`); const same = M.ents.filter(f => f !== e && f.x === e.x && f.y === e.y); if (same.length) bad.push(`${id}: ${e.id} liegt auf ${same[0].id}`);
+      if (e.k === 'link') { const t = buildMap(e.to[0]); if (!t || !(t.ents.some(x => x.id === e.to[1]) || (t.d.P && t.d.P[e.to[1]]))) bad.push(`${id}: Link ${e.id} ins Leere`); } if (e.loot) for (const l of e.loot.split(',')) { const k = l.split('*')[0]; if (!k.startsWith('gold') && !IT[k] && !EQ[k]) bad.push('Beute? ' + k); } for (const g of e.g || e.foe || []) if (!EN[g]) bad.push('Gegner? ' + g); } }
+  if (QUESTS.main.st.length !== MS.length) bad.push('Questschritte ' + QUESTS.main.st.length + ' statt ' + MS.length);
+  for (const k in EN) { art(EN[k].art); for (const [s] of EN[k].sk) if (!SK[s]) bad.push('Skill? ' + s); } for (const k in BOSS) { art(BOSS[k].art); for (const l of BOSS[k].sk.flat()) if (!SK[l]) bad.push('Skill? ' + l); } for (const k in MEM) for (const [s] of MEM[k].sk) if (!SK[s]) bad.push('Skill? ' + s);
+  for (const n in HALF) if (HALF[n].length !== 16 || HALF[n].some(r => r.length !== 8)) bad.push('Sprite ' + n); for (const n in BIG) if (BIG[n].length !== 24 || BIG[n].some(r => r.length !== 12)) bad.push('Sprite ' + n + ' ' + BIG[n].length + ' ' + BIG[n].map(r => r.length));
+  for (const k in EN) for (const l of wrap(EN[k].n + ' A', 14)) if (tlen(l) > 14) bad.push('Name zu breit: ' + EN[k].n); for (const k in PQ) for (const o of PQ[k][1]) if (o.length > 46) bad.push('Antwort zu lang: ' + o); for (const k in ENC) for (const g of ENC[k].g) for (const e of g) if (!EN[e]) bad.push('Gegner? ' + e); for (const k in MEM) if (tlen(NPC[k]?.n || '') > 15) bad.push('Name: ' + k);
+  return { bad, font: Object.keys(FONT).join('') };
+});
+const known = new Set(out.font + '…\n~'); for (const f of ['data', 'battle', 'npcs', 'story', 'maps', 'politik', 'main']) { const t = fs.readFileSync(root + '/js/' + f + '.js', 'utf8').replace(/^\s*\/[/*].*$/gm, ''); for (const c of new Set(t)) if (!known.has(c)) out.bad.push(`Zeichen „${c}“ in ${f}.js fehlt im Font`); }
+console.log(out.bad.length ? out.bad.join('\n') : 'Alles erreichbar, alle Verweise gültig.'); if (out.bad.length) process.exitCode = 1; await b.close();
