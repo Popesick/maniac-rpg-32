@@ -40,7 +40,7 @@ const FIGUR = {
     zu: { 10: '....oSslssssssssssSSSo..', 11: '....oSslseesssseesSSSo..', 12: '....oSslsssslsSsssSSto..' }
   },
   slapshot: {
-    pal: { ...HAUT, o: '#14101a', 1: '#1e1e2a', 2: '#303040', 3: '#48485e', 4: '#70708c', h: '#5c5048', H: '#8c8278', k: '#0c0c14', w: '#f8f8f8', e: '#28405c', c: '#b8d0e0', n: '#eca47c', m: '#a04c40', b: '#f8f4ee', B: '#d4d0d8', V: '#a09cb0',
+    pal: { ...HAUT, o: '#14101a', 1: '#1e1e2a', 2: '#303040', 3: '#48485e', 4: '#70708c', h: '#5c5048', H: '#8c8278', k: '#0c0c14', w: '#f8f8f8', e: '#4a2c1c', c: '#d8dce0', n: '#eca47c', m: '#a04c40', b: '#f8f4ee', B: '#d4d0d8', V: '#a09cb0',
       T: '#34343f', U: '#585868', D: '#22222c', y: '#ffe070', Y: '#c08c28', p: '#40404e', P: '#2e2e3a', q: '#4c60a4', Q: '#304070', W: '#dcdce0' },
     z: ['........................',
       '........oooooooo........',
@@ -96,7 +96,7 @@ function portraet(mund = 0) {
   ell(24, 28, 3.6, 3.8, haut, v => v * .95 + .12);                        // Nase
   b.fuell(21, 31, 7, 1, (x) => x === 22 || x === 26 ? haut[0] : haut[1]);
   // Brille
-  for (const X of [11, 26]) { b.fuell(X, 19, 11, 8, (x, y) => { const i = x - X, j = y - 19, rn = i === 0 || i === 10 || j === 0 || j === 7; if ((i === 0 || i === 10) && (j === 0 || j === 7)) return; if (rn) return hex('#0c0c14'); if (j === 1) return haut[1]; if (j > 1 && j < 6 && i > 1 && i < 9) { const p = Math.hypot(i - 5, (j - 3.4) * 1.05); if (p < 1.1) return hex('#10141c'); if (p < 2.1) return hex('#4c7090'); return j === 2 ? hex('#5c3830') : hex('#f4f0ec'); } return haut[3]; }); b.set(X + 3, 21, hex('#ffffff')); b.set(X + 2, 22, hex('#d8ecf8')); b.set(X + 4, 21, hex('#ffffff')); }
+  for (const X of [11, 26]) { b.fuell(X, 19, 11, 8, (x, y) => { const i = x - X, j = y - 19, rn = i === 0 || i === 10 || j === 0 || j === 7; if ((i === 0 || i === 10) && (j === 0 || j === 7)) return; if (rn) return hex('#0c0c14'); if (j === 1) return haut[1]; if (j > 1 && j < 6 && i > 1 && i < 9) { const p = Math.hypot(i - 5, (j - 3.4) * 1.05); if (p < 1.1) return hex('#10141c'); if (p < 2.1) return hex(i < 5 ? '#94603a' : '#6c4024'); return j === 2 ? hex('#5c3830') : hex('#f4f0ec'); } return haut[3]; }); b.set(X + 3, 21, hex('#ffffff')); b.set(X + 2, 22, hex('#d8ecf8')); b.set(X + 4, 21, hex('#ffffff')); }
   b.fuell(22, 21, 4, 1, () => hex('#0c0c14')); b.fuell(8, 21, 3, 1, () => hex('#0c0c14')); b.fuell(37, 21, 3, 1, () => hex('#0c0c14'));
   // Baseballcap: eng anliegende Haube mit Nähten, Schirm als Sichel über der Stirn
   ell(24, 16, 16, 14.5, stoff, (v, x, y) => v * .95 - ([0, -8.5, 8.5].some(k => Math.abs(x - 23.5 - k * Math.sqrt(Math.max(0, (y - 1) / 14))) < .6) ? .2 : 0), (x, y) => y < 16);

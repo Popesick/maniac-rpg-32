@@ -2,7 +2,7 @@
 
 Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln bleiben. Das alte Repo wird nur gelesen.
 
-**Stand:** Der Probe-Bildschirm ist fertig (`index.html`). Alles Weitere wartet auf die Entscheidung unten.
+**Stand:** Der Stil ist abgenommen. Fertig sind der Probe-Bildschirm (`index.html`) sowie Newbie, die acht Begleiter und die fünf Mods mit Laufbildern und Porträts (`figuren.html`).
 
 ## Stil, wie in der Probe umgesetzt
 
@@ -10,7 +10,7 @@ Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final F
 |---|---|---|
 | Bild | 320×240 | 320×240, ganzzahlig vergrößert |
 | Kachelraster | 16×16 | 16×16, die Karten passen unverändert |
-| Figuren | 16×16 | 24×32, stehen weiter auf einer Kachel |
+| Figuren | 16×16 | etwa 24×32 (mit Hut oder Stachelfrisur höher), stehen weiter auf einer Kachel |
 | Farben | EGA und NES | 15 Bit wie SNES und PS1, eigene Rampen je Material |
 | Boden | einzelne Kacheln | durchgehende Flächen mit weichen Rändern |
 | Licht | keins | von links oben, Schlagschatten, warme und kühle Tönung |
@@ -36,7 +36,7 @@ Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final F
 
 1. **Fundament.** Spielcode ins neue Projekt kopieren, Grafik abtrennen, Tests übernehmen. Danach läuft das ganze Spiel, noch mit alter Grafik.
 2. **Startseite spielbar.** Laufen in vier Richtungen, alle Figuren und Häuser dort, Fenster und Menüs.
-3. **Figuren.** Baukasten für die 36 Forenfiguren, wichtige Figuren von Hand, Porträts.
+3. **Figuren.** Baukasten: fertig. Begleiter, Mods und Newbie: fertig. Offen: die übrigen Forenfiguren als Laufbilder.
 4. **Übrige Karten.** Innenräume, Dschungel, Wüste und die anderen Gebiete.
 5. **Kampf.** Hintergründe je Gebiet, Gegner etwa 48×48, Bosse etwa 96×96, Effekte.
 6. **Politik-Forum.** Neue Wandtexturen und Gegner für die 3D-Ansicht.
@@ -51,8 +51,13 @@ Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder z
 - **Verdeckung:** Bäume sind jetzt höher als eine Kachel. Vor Türen und Schildern stehen deshalb Büsche auf denselben gesperrten Feldern. Beim Laufen werden Baumkronen durchscheinend, wenn sie eine Figur verdecken.
 - **Brunnen:** Er sieht drei Kacheln breit aus, sperrt im alten Spiel aber nur eine. Vorschlag: auch die sichtbaren Felder sperren und Spielstände, die dort stehen, ein Feld versetzen.
 
-## Zu entscheiden
+## Entschieden
 
-1. Passt der Stil, oder soll er dunkler und gedämpfter werden, näher an Tactics?
-2. Passen Größe und Aussehen der Figuren? Slapshots blaue Augen im Porträt sind geraten.
-3. Porträts für alle 36 Figuren oder nur für Begleiter und Mods?
+- Der Stil bleibt wie in der Probe.
+- Slapshot hat braune Augen.
+- Porträts zuerst für Begleiter und Mods.
+
+## Noch offen
+
+- Ob die übrigen Forenfiguren später auch Porträts bekommen.
+- Die Kampfformen der Mods (z. B. Quizmaster Omega) kommen mit Schritt 5.

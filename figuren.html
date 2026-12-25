@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maniac Forums RPG 32: Begleiter und Mods</title>
+<meta name="claude:search" content="Figurenübersicht für ein Retro-Rollenspiel in 16/32-Bit-Pixeloptik: gemalte Porträts und laufende Spielfiguren für Held, Begleiter und Mods. Ein Klick auf ein Porträt lässt die Figur sprechen. Ähnlich wie die Figurenmenüs in Final Fantasy VI.">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#182464;color:#f8f8f8;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:22px;margin:28px 0 12px;color:#ffe070}p{margin:0 0 6px;max-width:68ch}
+a{color:#a8d4fc}
+.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.k{background:#203480;border:2px solid #c8c8d8;border-radius:6px;padding:10px;display:grid;grid-template-columns:144px 1fr;gap:4px 12px}
+canvas{image-rendering:pixelated;display:block}
+button{padding:0;border:2px solid #c8c8d8;background:none;cursor:pointer;width:148px;height:148px}
+button:focus-visible{outline:3px solid #ffe070;outline-offset:2px}
+b{font-size:18px;color:#ffe070;overflow-wrap:anywhere}small{display:block;font-size:14px;color:#d0d8f4}
+.f{width:168px;height:114px;max-width:100%;margin-top:8px}
+.s{grid-column:1/-1;margin:6px 0 0;font-size:15px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<h1>Begleiter und Mods</h1>
+<p>Porträt anklicken: Die Figur spricht. <a href="index.html">Zum Probe-Bildschirm</a></p>
+<h2>Newbie</h2><div class="r" id="held"></div>
+<h2>Begleiter</h2><div class="r" id="begleiter"></div>
+<h2>Mods</h2><div class="r" id="mods"></div>
+</main>
+<script src="js/pixel.js"></script>
+<script src="js/figuren.js"></script>
+<script src="js/baukasten.js"></script>
+<script src="js/leute.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/galerie.js"></script>
+</body>
+</html>
