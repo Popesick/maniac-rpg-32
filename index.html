@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maniac Forums RPG 32: Probe-Bildschirm</title>
+<meta name="claude:search" content="Probe-Bildschirm für ein Retro-Rollenspiel in 16/32-Bit-Pixeloptik: ein Dorfplatz mit animiertem Brunnen, Fachwerkhaus, Teich und zwei Figuren. Man kann ein Gespräch öffnen und zwischen altem und neuem Aussehen umschalten. Ähnlich wie Final Fantasy VI.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c0a12;color:#d8d4e0;font:16px/1.4 system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{image-rendering:pixelated;display:block;cursor:pointer}
+nav{display:flex;gap:10px;justify-content:center;padding:8px 12px}
+button{min-height:44px;padding:0 18px;font:inherit;color:#f8f8f8;background:#203480;border:2px solid #c8c8d8;border-radius:6px;cursor:pointer}
+button:hover{background:#2c4898}button:focus-visible{outline:3px solid #ffe070;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="320" height="240" aria-label="Startseite mit Brunnen, Newbie und Slapshot"></canvas></div>
+<nav><button id="di">Gespräch (Enter)</button><button id="va">Alt zeigen</button></nav>
+<script src="js/schrift.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/startseite.js"></script>
+<script src="js/figuren.js"></script>
+<script src="js/kulisse.js"></script>
+<script src="js/probe.js"></script>
+</body>
+</html>
