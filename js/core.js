@@ -4,7 +4,7 @@ const W = 320, H = 240, T = 16;
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 cx.imageSmoothingEnabled = false;
 const G = { tick: 0, mode: 'title', busy: 0, waiters: [], layers: [], shake: 0, flash: 0, flashC: '#fff', norender: false, chars: 0, err: null,
-  opt: { vol: 6, text: 2, crt: 1, speed: 1 } };
+  opt: { vol: 6, text: 2, crt: 0, speed: 1 } };
 let S = null; // Spielstand
 
 const rnd = n => Math.floor(Math.random() * n);
@@ -173,7 +173,7 @@ function fenster32(x, y, w, h, farbe = '#101848 #182464 #203480 #2c4898 #3c60b0'
 function nesBox(x, y, w, h) { fenster32(x, y, w, h); }
 function dosBox(x, y, w, h, title, col = C.b) {
   cx.fillStyle = 'rgba(8,8,24,.45)'; cx.fillRect(x + 3, y + 3, w, h); fenster32(x, y, w, h, col === C.b ? undefined : '#380c18 #581424 #7c2030 #a03840 #c05850');
-  if (title) { const tw = tlen(title) * 6 + 12, tx = x + Math.round((w - tw) / 2); rect(tx, y - 1, tw, 11, '#181828'); rect(tx + 1, y, tw - 2, 9, '#c8c8d8'); rect(tx + 2, y + 1, tw - 4, 7, '#182464'); text(title, tx + 6, y + 1, C.y); }
+  if (title) { const tw = tlen(title) * 6 + 12, tx = x + Math.round((w - tw) / 2); const o = Math.max(0, y - 5); rect(tx, o, tw, 12, '#181828'); rect(tx + 1, o + 1, tw - 2, 10, '#c8c8d8'); rect(tx + 2, o + 2, tw - 4, 8, '#182464'); text(title, tx + 6, o + 2, C.y); }
 }
 function bar(x, y, w, v, m, col, h = 3) { rect(x, y, w, h, C.D); rect(x, y, Math.ceil(w * clamp(v / m, 0, 1)), h, col); }
 const push = l => (G.layers.push(l), l);

@@ -102,10 +102,13 @@ async function register() {
     await say({ n: 'Formular', art: 'thread', v: 500 }, `„${name}“ ist noch frei! Verdächtig. Ihre Accountnummer lautet: ~59979~. Das ist sehr weit hinten. Viel Erfolg.`); newState(name, sex); World.load('buero', [7, 7]); World.dir = 'up'; G.mode = 'world'; autosave(); return true; } finally { drop(L); }
 }
 function typeName() { return new Promise(res => { let s = ''; const L = push({ draw() { dosBox(70, 90, 180, 50, 'Name*'); rect(82, 106, 156, 14, C.k); text(s + (G.tick >> 4 & 1 ? '█' : ''), 86, 109, C.N); ctext('Enter: fertig', 126, C.g); } }); const done = () => { rawKey = null; drop(L); clearKeys(); res(s.trim()); }; rawKey = e => { if (e.key === 'Enter' || e.key === 'Escape') { if (e.key === 'Escape') s = ''; done(); } else if (e.key === 'Backspace') s = s.slice(0, -1); else if (e.key.length === 1 && FONT[e.key] && !'~{}'.includes(e.key) && s.length < 12) { s += e.key; sfx('move'); } }; }); }
-function drawTitle() {
-  const t = G.tick; for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) cx.drawImage(ground(y < 6 ? 'nichts' : y < 8 ? 'wasser' : 'dschungel', (x * 5 + y * 3) % 8, t >> 5 & 1), x * 16, y * 16);
-  for (let i = 0; i < 20; i++) cx.drawImage(art(i % 3 ? 'baum' : 'palme'), i * 17 - 6, 112 + (i % 2) * 5); cx.drawImage(art('vapor'), 238, 128 + Math.round(Math.sin(t / 40) * 4), 72, 72); cx.drawImage(logo(), 0, 12);
-  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = Math.round((t / 2 + 420 - i * 26) % 460 - 40); cx.drawImage(figBild(s, 'right', [1, 0, 2, 0][(t >> 2) + i & 3]), x, 190); }); text('v32-0.1  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
+function drawTitle() { // Startseite als Kulisse, die Gruppe läuft über den Hauptweg
+  const t = G.tick, m = buildMap('start'), ox = Math.round(232 + Math.sin(t / 300) * 60), oy = 158, L = [], b = m.ents.find(e => e.art === 'brunnen');
+  Welt32.zeichne(m, ox, oy, L, -999, -999); L.push({ y: b.y * T, d: () => ding32(b, b.x * T - ox, b.y * T - oy, m) });
+  [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr].forEach((s, i) => { const x = Math.round((t / 2 + 420 - i * 26) % 760 + 20); L.push({ y: 21 * T + 1, d: () => figAuf(s, 'right', [1, 0, 2, 0][(t >> 2) + i & 3], x - ox, 21 * T - oy) }); });
+  L.sort((a, b) => a.y - b.y).forEach(l => l.d()); Welt32.licht(m, ox, oy);
+  const g = cx.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, 'rgba(12,10,40,.92)'); g.addColorStop(.7, 'rgba(16,14,52,.72)'); g.addColorStop(1, 'rgba(16,14,52,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 150); rect(0, 228, W, 12, 'rgba(12,10,30,.7)');
+  cx.drawImage(logo(), 0, 12); ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.w); text('v32-0.1  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
 }
 function render() {
   if (G.mode === 'world' && World.m) World.draw(); else if (G.mode === 'battle' && B) drawBattle(); else if (G.mode === 'title') drawTitle();

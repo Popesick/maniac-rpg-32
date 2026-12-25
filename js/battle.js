@@ -24,7 +24,7 @@ function drawBattle() {
     if (u.big && im.width === 16) s = 64; let x = u.x * CS + (u.ax || 0) + (u.big ? (80 - s) / 2 - 8 : 0), y = FY + u.y * CS + (u.big ? (64 - s) / 2 : -3) + (u.side && !dead && !u.s.stun ? Math.round(Math.sin(G.tick / 18 + u.y * 2)) : 0);
     if (u.fl && u.fl > G.tick) { im = G.tick & 2 ? whiteOf(im) : im; x += G.tick & 2 ? 2 : -2; }
     cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(x + s * .15, y + s * .92, s * .7, 3);
-    if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -16, -16, 32, 32); cx.restore(); } else cx.drawImage(im, x, y, s, s);
+    if (dead) { cx.save(); cx.translate(x + 16, y + 18); cx.rotate(1.57); cx.globalAlpha = .6; cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore(); } else if (im.width === FB) { const z = u.big ? 2 : 1; cx.drawImage(im, x + s / 2 - FB / 2 * z, y + s - FH * z + 1, FB * z, FH * z); } else cx.drawImage(im, x, y, s, s);
     if (u.sh > 0) { cx.strokeStyle = G.tick >> 2 & 1 ? C.C : C.B; cx.strokeRect(x - 1.5, y - 1.5, s + 3, s + 3); }
     const st = Object.keys(u.s); st.slice(0, 4).forEach((k, i) => { rect(x + i * 7, y - 4, 6, 4, C[STT[k][1]]); });
     if (u.side && !dead) bar(x + 2, y + s, s - 4, u.hp, u.mhp, u.boss ? C.R : C.N, 2);

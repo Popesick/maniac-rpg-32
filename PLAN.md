@@ -2,7 +2,7 @@
 
 Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final Fantasy VI. Story, Quests, Karten und Kampfregeln bleiben. Das alte Repo wird nur gelesen.
 
-**Stand:** Der Stil ist abgenommen. Fertig sind der Probe-Bildschirm (`index.html`) sowie Newbie, die acht Begleiter und die fünf Mods mit Laufbildern und Porträts (`figuren.html`).
+**Stand:** Schritte 1 bis 3 sind fertig. Das ganze Spiel läuft im neuen Projekt. In neuer Grafik: Startseite, Anmeldebüro, Kims Laden, Gasthaus, Turm der Suchfunktion, alle Figuren, Fenster, Menüs und Titelbild. Die übrigen Gebiete, Gegner und das Politik-Forum haben noch die alte Grafik.
 
 ## Stil, wie in der Probe umgesetzt
 
@@ -34,10 +34,10 @@ Das vorhandene Spiel (`maniac-rpg`) bekommt eine neue Grafik im Stil von Final F
 
 ## Schritte
 
-1. **Fundament.** Spielcode ins neue Projekt kopieren, Grafik abtrennen, Tests übernehmen. Danach läuft das ganze Spiel, noch mit alter Grafik.
-2. **Startseite spielbar.** Laufen in vier Richtungen, alle Figuren und Häuser dort, Fenster und Menüs.
-3. **Figuren.** Baukasten: fertig. Begleiter, Mods und Newbie: fertig. Offen: die übrigen Forenfiguren als Laufbilder.
-4. **Übrige Karten.** Innenräume, Dschungel, Wüste und die anderen Gebiete.
+1. **Fundament.** Fertig. Story, Daten, Figurentexte und Kampfregeln sind unverändert übernommen.
+2. **Startseite spielbar.** Fertig, samt den vier Häusern von innen.
+3. **Figuren.** Fertig. Begleiter, Mods und Newbie sind einzeln gestaltet, alle übrigen übersetzt `js/volk.js` aus den alten Beschreibungen.
+4. **Übrige Karten.** Als Nächstes: Dschungel, Wüste und die anderen Gebiete, Arenen.
 5. **Kampf.** Hintergründe je Gebiet, Gegner etwa 48×48, Bosse etwa 96×96, Effekte.
 6. **Politik-Forum.** Neue Wandtexturen und Gegner für die 3D-Ansicht.
 7. **Abschluss.** Titelbild, Symbol, Handy, Offline-Betrieb, Veröffentlichung.
@@ -46,10 +46,10 @@ Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder z
 
 ## Worauf zu achten ist
 
-- **Spielstände:** Auf GitHub Pages liegen beide Spiele unter derselben Domain, und das alte speichert unter `mfrpg_…`. Das neue braucht eigene Schlüssel, sonst überschreiben sich die Stände. Alte Stände sollen per Code übertragbar bleiben.
-- **Offline-Cache:** Der alte Service Worker löscht fremde Caches, die mit `maniac-rpg-` beginnen. Der neue Cache darf deshalb nicht so heißen.
+- **Spielstände:** Auf GitHub Pages liegen beide Spiele unter derselben Domain, und das alte speichert unter `mfrpg_…`. Das neue nutzt deshalb `mf32_…`. Alte Stände lassen sich per Code übernehmen (Optionen → Spielstand übertragen).
+- **Offline-Cache:** Der alte Service Worker löscht fremde Caches, die mit `maniac-rpg-` beginnen. Der neue heißt deshalb `mf32-…`.
 - **Verdeckung:** Bäume sind jetzt höher als eine Kachel. Vor Türen und Schildern stehen deshalb Büsche auf denselben gesperrten Feldern. Beim Laufen werden Baumkronen durchscheinend, wenn sie eine Figur verdecken.
-- **Brunnen:** Er sieht drei Kacheln breit aus, sperrt im alten Spiel aber nur eine. Vorschlag: auch die sichtbaren Felder sperren und Spielstände, die dort stehen, ein Feld versetzen.
+- **Brunnen:** Er sperrt jetzt die sechs Felder, die er sichtbar belegt. Spielstände, die dort stehen, werden ein Feld versetzt.
 
 ## Entschieden
 
@@ -59,5 +59,6 @@ Nach jedem Schritt läuft der Testbot durch die Hauptquest, und es gibt Bilder z
 
 ## Noch offen
 
+- Die Gesichter sind Platzhalter. Echte Gesichter nur mit Zustimmung der Beteiligten.
 - Ob die übrigen Forenfiguren später auch Porträts bekommen.
 - Die Kampfformen der Mods (z. B. Quizmaster Omega) kommen mit Schritt 5.
